@@ -3,6 +3,42 @@
 This file separates observed results from configured gates. No private drive
 report is part of this repository.
 
+## Published v1.0.0 release
+
+[Disker v1.0.0](https://github.com/zarai-ai/disker/releases/tag/v1.0.0) is published
+from commit
+[`d1e8dc58bc058e84e93b36262cbc51384d1dcf9c`](https://github.com/zarai-ai/disker/commit/d1e8dc58bc058e84e93b36262cbc51384d1dcf9c).
+The [release workflow](https://github.com/zarai-ai/disker/actions/runs/47206328334)
+passed every step, including version agreement, canonical self-tests, package
+creation, packed `npx` execution and attachment of the archive and checksum.
+The [release-tag CI](https://github.com/zarai-ai/disker/actions/runs/47206326525)
+and [main-candidate CI](https://github.com/zarai-ai/disker/actions/runs/47206119995)
+also passed all four jobs.
+
+The published
+[disker-inspect-1.0.0.tgz](https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz)
+was downloaded and verified against
+[SHA256SUMS.txt](https://github.com/zarai-ai/disker/releases/download/v1.0.0/SHA256SUMS.txt).
+The archive is **80,711 bytes**, with SHA-256:
+
+```text
+99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10
+```
+
+The downloaded archive preserves the canonical runtime hash and executable modes,
+with zero package dependencies and zero installation hooks. A fresh-cache check
+using the public archive URL passed all five operations: ordinary-user `npx` help,
+an isolated-prefix global installation, the installed version command, the
+installed self-test suite and invalid-argument exit-code propagation. The suite
+passed **124 tests**, with zero failures, errors or skips, under CPython 3.13.5
+in 9.512655 seconds; invalid usage returned the expected exit code **13**. These
+public installation checks used Node.js 24.22.3 and npm 11.19.1.
+
+The release download and installation records are retained in
+[Observed results](validation/observed-results.json), without transient local
+run-directory paths. The package is distributed through GitHub Releases; no npm
+registry package has been published.
+
 ## Observed in public CI
 
 [GitHub Actions run 47204136425](https://github.com/zarai-ai/disker/actions/runs/47204136425)
@@ -62,7 +98,7 @@ and mount lifecycle coverage use synthetic fixtures. The user's original
 GUI-terminal incident remains unattributed beyond the documented reproducible
 shell-exit mechanisms.
 
-## Package verification
+## Earlier local package verification
 
 The packed canonical source was byte-identical to the source identified above.
 With Node.js 24.22.3 and npm 11.19.1, all six package checks passed: archive
@@ -71,12 +107,11 @@ isolated-prefix offline install, the installed in-file suite, and propagation
 of exit code 13 for invalid usage. The installed suite passed all **124 tests**
 under `/usr/bin/python3` 3.13.5 with zero failures, errors or skips.
 
-The archive hash in [Observed results](validation/observed-results.json) identifies
-the recorded local package build. Documentation and asset updates change archive
-bytes even when runtime bytes are unchanged; release checksums must identify the
-final published artifacts. The JSON also records the public CI run, commit, job
-links and suite results alongside the retained local evidence.
+The `preserved_original` record in [Observed results](validation/observed-results.json)
+identifies the archived input script. The top-level archive checksum and
+`public_release` record identify the published v1.0.0 npm artifact. These are
+different files. The JSON retains both package observations and public CI evidence.
 
-The [GitHub repository](https://github.com/zarai-ai/disker) is public, and the CI run
-above passed. GitHub release publication remains pending. No npm registry package
-has been published; local and CI package execution and installation are verified.
+The [GitHub repository](https://github.com/zarai-ai/disker) and v1.0.0 release are
+public. Local, CI and public-release package execution and installation are
+verified; the outstanding hardware integration coverage remains listed above.

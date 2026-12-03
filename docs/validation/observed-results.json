@@ -82,14 +82,14 @@
     }
   ],
   "python38_syntax": true,
-  "archive_sha256": "a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203",
+  "archive_sha256": "99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10",
   "not_executed": [
     "physical SSD acquisition",
     "real filesystem mount",
     "real /etc/fstab transaction",
     "cold boot"
   ],
-  "publication": "github_repository_public_ci_passed_release_pending",
+  "publication": "github_v1.0.0_release_published_and_public_installation_verified",
   "remote_ci": {
     "repository": "https://github.com/zarai-ai/disker",
     "run_id": 47204136425,
@@ -242,6 +242,116 @@
       }
     ]
   },
-  "archive_role": "recorded local tested package build; not a final release checksum",
-  "npm_registry_published": false
+  "archive_role": "published GitHub v1.0.0 release archive",
+  "npm_registry_published": false,
+  "archive_bytes": 80711,
+  "public_release": {
+    "tag": "v1.0.0",
+    "release_url": "https://github.com/zarai-ai/disker/releases/tag/v1.0.0",
+    "commit": "d1e8dc58bc058e84e93b36262cbc51384d1dcf9c",
+    "archive_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz",
+    "checksum_asset": "SHA256SUMS.txt",
+    "checksum_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/SHA256SUMS.txt",
+    "download_verification": {
+      "release_url": "https://github.com/zarai-ai/disker/releases/tag/v1.0.0",
+      "commit": "d1e8dc58bc058e84e93b36262cbc51384d1dcf9c",
+      "archive_sha256": "99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10",
+      "archive_bytes": 80711,
+      "canonical_sha256": "bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1",
+      "executable_modes_verified": true,
+      "checksum_verified": true,
+      "dependencies": 0,
+      "install_hooks": 0
+    },
+    "installation_verification": {
+      "schema_version": 1,
+      "remote_archive_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz",
+      "fresh_cache": true,
+      "ordinary_user_package_execution": true,
+      "node_version": "v24.22.3",
+      "npm_version": "11.19.1",
+      "checks": [
+        {
+          "check": "public-npx-help",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 13.194,
+          "passed": true
+        },
+        {
+          "check": "public-npm-install",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 3.982,
+          "passed": true
+        },
+        {
+          "check": "installed-version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 0.237,
+          "passed": true
+        },
+        {
+          "check": "installed-self-test",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 9.852,
+          "passed": true
+        },
+        {
+          "check": "literal-argument-rejection",
+          "exit_code": 13,
+          "expected_exit_code": 13,
+          "elapsed_seconds": 0.145,
+          "passed": true
+        }
+      ],
+      "installed_self_test": {
+        "schema_version": 1,
+        "version": "1.0.0",
+        "section": "all",
+        "tests": 124,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true,
+        "elapsed_seconds": 9.512655,
+        "real_block_device_operations": false,
+        "ordinary_fixture_files_written": true,
+        "real_mount_integration_tested": false,
+        "test_location": "in-file",
+        "runtime": "3.13.5"
+      }
+    },
+    "workflows": [
+      {
+        "role": "release publication",
+        "run_id": 47206328334,
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47206328334",
+        "conclusion": "success",
+        "all_steps_succeeded": true
+      },
+      {
+        "role": "release tag CI",
+        "run_id": 47206326525,
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47206326525",
+        "conclusion": "success",
+        "successful_jobs": 4
+      },
+      {
+        "role": "main candidate CI",
+        "run_id": 47206119995,
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47206119995",
+        "conclusion": "success",
+        "successful_jobs": 4
+      }
+    ]
+  },
+  "preserved_original": {
+    "path": "archive/inspect-drive.original.sh",
+    "sha256": "a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203",
+    "bytes": 43453,
+    "role": "original supplied script; preserved before redesign"
+  }
 }

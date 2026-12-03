@@ -81,7 +81,7 @@ npm install --global --prefix "$HOME/.local" https://github.com/zarai-ai/disker/
 "$HOME/.local/bin/disker" inventory
 ```
 
-The release includes `SHA256SUMS`. For a previously downloaded archive, use `npm install --global ./disker-inspect-1.0.0.tgz`.
+The release includes `SHA256SUMS.txt`. For a previously downloaded archive, use `npm install --global ./disker-inspect-1.0.0.tgz`.
 
 From the checkout, run the local package without a global installation:
 

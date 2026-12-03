@@ -24,18 +24,18 @@ canonical file with commands, persistence transactions and in-file self-tests.
 7. Ran the canonical suite, source/launcher static checks and provenance checks.
    See `docs/VALIDATION.md` for counts and the canonical source digest.
 
-## Concrete environment and publication blockers
+8. Published the repository and ran the public Python 3.8/3.12, npm and Docker
+   gates. Corrected the release workflow's temporary-directory expression after
+   GitHub rejected its job-level context; the corrected workflow passed.
+9. Published v1.0.0, verified the downloaded archive checksum and runtime bytes,
+   then exercised the public npx URL and an isolated package installation.
 
-- No local Docker engine, Python 3.8 interpreter, sacrificial storage VM or actual
-  user's SSD access. CI/harness and integration acceptance work are included;
-  those environments have not been represented as tested.
-- GitHub repository creation was completed through the signed-in browser;
-  source publication uses the authenticated GitHub connector. The earlier
-  sign-in blocker is resolved.
-- `npm whoami --json` returned `ENEEDAUTH`. A package archive can be installed
-  and executed locally without claiming that its registry version is published.
+## Verification status
 
-An obsolete browser tab resolved to an unrelated local service; automatic review
-blocked that observation. Opening the authorized GitHub origin directly resolved
-the tab mismatch. No access-control workaround was used. No target
-filesystem repair, migration, writable mount or reboot was performed.
+[Validation](docs/VALIDATION.md) records local results, public CI jobs, release
+checksums and the fresh-cache installation checks. The public GitHub release
+contains the installable archive; npm registry publication is separate.
+
+Physical SSD acquisition, real filesystem mounts, real fstab transactions and
+cold boots remain outside the executed fixture coverage. No target filesystem
+repair, migration, writable mount or reboot was performed.

@@ -23,4 +23,4 @@
 
 ### Release boundaries
 
-The original script is preserved under `archive/`. Writable migration and pooling remain decision aids, not automated actions. Windows bootability and physical-drive health are not certified by the reports. Real hardware mounts and Docker integration were not executed in the development environment. The npm registry release has not yet been published.
+The original script is preserved under `archive/`. Writable migration and pooling remain decision aids, not automated actions. Windows bootability and physical-drive health are not certified by the reports. The public CI passed the Python 3.8/3.12 suites, package checks and unprivileged Docker harness. Real hardware mounts and cold boots remain outside this fixture coverage. The versioned npm archive is available through GitHub Releases; no npm registry publication is claimed.
