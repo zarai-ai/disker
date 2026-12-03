@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="460" viewBox="0 0 1280 460" role="img" aria-labelledby="title description">
+  <title id="title">Disker — Know what’s on that drive. Keep it within reach.</title>
+  <desc id="description">A dark graphite banner with a coral drive emblem. Disker is a Linux drive inspection and persistent mounting tool by zarai-ai.</desc>
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16191f"/>
+      <stop offset="1" stop-color="#0b0e12"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3c4651"/>
+      <stop offset="0.5" stop-color="#202730"/>
+      <stop offset="1" stop-color="#151a21"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9b88"/>
+      <stop offset="1" stop-color="#ff5d76"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="460" rx="20" fill="url(#backdrop)"/>
+  <rect x="0.5" y="0.5" width="1279" height="459" rx="19.5" fill="none" stroke="#303640"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif">
+    <circle cx="66" cy="49" r="4" fill="#ff7c83"/>
+    <text x="82" y="55" fill="#b3bac4" font-size="15" letter-spacing="2.5">ZARAI-AI / FIELD TOOLS</text>
+    <text x="60" y="180" fill="#f6f3ee" font-size="108" font-weight="700" letter-spacing="-5">disker</text>
+    <text x="65" y="251" fill="#f6f3ee" font-size="36" letter-spacing="-0.8">Know what’s on that drive.</text>
+    <text x="65" y="299" fill="#a9b2bf" font-size="36" letter-spacing="-0.8">Keep it within reach.</text>
+    <path d="M65 355H1215" stroke="#303640"/>
+    <g font-size="16" letter-spacing="1.4">
+      <text x="65" y="400" fill="#d8dde4">DISCOVER</text>
+      <text x="198" y="400" fill="#ff7c83">/</text>
+      <text x="228" y="400" fill="#d8dde4">UNDERSTAND</text>
+      <text x="408" y="400" fill="#ff7c83">/</text>
+      <text x="438" y="400" fill="#d8dde4">KEEP MOUNTED</text>
+    </g>
+    <text x="1215" y="400" fill="#8d97a5" font-size="15" letter-spacing="1.6" text-anchor="end">LINUX · NTFS · EXT4</text>
+  </g>
+  <g transform="translate(1010 207)">
+    <circle r="137" fill="none" stroke="#232a33"/>
+    <path d="M-155 0H-144M144 0H155M0-155V-144M0 144V155" stroke="#4d5968"/>
+    <circle r="107" fill="#11161c" stroke="url(#metal)" stroke-width="18"/>
+    <path d="M0-101A101 101 0 0 1 101 0" fill="none" stroke="url(#signal)" stroke-width="7"/>
+    <path d="M58-122V4C58 39 33 64 0 64C-35 64-61 39-61 4C-61-30-35-55 0-55C19-55 34-47 45-34" fill="none" stroke="#e3e8ee" stroke-width="19" stroke-linecap="round"/>
+    <circle cy="4" r="14" fill="url(#signal)"/>
+    <path d="M-122 72L-141 83M122 72L141 83M-122-72L-141-83" stroke="#48525e" stroke-width="2"/>
+    <circle cx="101" r="6" fill="#ff7c83"/>
+  </g>
+</svg>

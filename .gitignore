@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.tgz
+dist/
+build/
+.env
+.env.*
+*.pem
+*.key
+.npmrc
+drive-inspect-*/
+reports/
+plan.json
+verification.json
+transaction-result.json

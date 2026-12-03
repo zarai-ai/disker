@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  self-tests:
+    name: In-file tests / Python ${{ matrix.python }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Runtime
+        run: python3 --version
+      - name: In-file suite
+        run: python3 -I src/disker.py self-test --json
+      - name: Terminal lifecycle suite
+        run: python3 -I src/disker.py self-test --section terminal --json
+
+  lint-and-package:
+    name: Lint and local npm package
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install pinned development tools
+        run: python3 -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Python formatting and lint
+        run: |
+          python3 -m black --check src/disker.py
+          python3 -m flake8 src/disker.py
+      - name: Active launchers
+        run: |
+          shellcheck --shell=sh bin/tool src/inspect-drive.sh
+          node --check bin/disker.cjs
+      - name: Pack and execute the archive in an isolated npm environment
+        run: |
+          disker_package_test=$(mktemp -d)
+          trap 'rm -rf -- "$disker_package_test"' EXIT
+          mkdir "$disker_package_test/pack" "$disker_package_test/work" "$disker_package_test/cache" "$disker_package_test/prefix"
+          npm pack --ignore-scripts --json --pack-destination "$disker_package_test/pack" > "$disker_package_test/pack.json"
+          disker_tarball=$(node -e 'const fs = require("node:fs"); const path = require("node:path"); const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); if (p.length !== 1) process.exit(1); process.stdout.write(path.join(process.argv[2], p[0].filename));' "$disker_package_test/pack.json" "$disker_package_test/pack")
+          cd "$disker_package_test/work"
+          npx --offline --ignore-scripts --yes --cache "$disker_package_test/cache" --package "$disker_tarball" disker --help > "$disker_package_test/npx-help.txt"
+          python3 -c 'from pathlib import Path; import sys; assert "usage: disker" in Path(sys.argv[1]).read_text()' "$disker_package_test/npx-help.txt"
+          npm install --global --offline --ignore-scripts --no-audit --no-fund --cache "$disker_package_test/cache" --prefix "$disker_package_test/prefix" "$disker_tarball"
+          "$disker_package_test/prefix/bin/disker" --help > "$disker_package_test/installed-help.txt"
+          python3 -c 'from pathlib import Path; import sys; assert "usage: disker" in Path(sys.argv[1]).read_text()' "$disker_package_test/installed-help.txt"
+
+  container:
+    name: Unprivileged container fixtures
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the fixture image
+        run: docker build --pull --tag disker-selftest .
+      - name: In-file suite without host devices or network
+        run: >-
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges
+          --read-only --pids-limit 128
+          --tmpfs /var/tmp/disker-fixtures:rw,nosuid,nodev,noexec,mode=0700,uid=10001,gid=10001,size=128m
+          disker-selftest
+      - name: Terminal fixtures inside the container
+        run: >-
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges
+          --read-only --pids-limit 128
+          --tmpfs /var/tmp/disker-fixtures:rw,nosuid,nodev,noexec,mode=0700,uid=10001,gid=10001,size=128m
+          disker-selftest self-test --section terminal --json

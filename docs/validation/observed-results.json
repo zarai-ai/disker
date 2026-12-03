@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "canonical_sha256": "bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1",
+  "source_self_test": {
+    "schema_version": 1,
+    "version": "1.0.0",
+    "section": "all",
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successful": true,
+    "elapsed_seconds": 9.880725,
+    "real_block_device_operations": false,
+    "ordinary_fixture_files_written": true,
+    "real_mount_integration_tested": false,
+    "test_location": "in-file",
+    "runtime": "3.12.16"
+  },
+  "installed_self_test": {
+    "schema_version": 1,
+    "version": "1.0.0",
+    "section": "all",
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successful": true,
+    "elapsed_seconds": 9.540979,
+    "real_block_device_operations": false,
+    "ordinary_fixture_files_written": true,
+    "real_mount_integration_tested": false,
+    "test_location": "in-file",
+    "runtime": "3.13.5"
+  },
+  "node_version": "v24.22.3",
+  "npm_version": "11.19.1",
+  "package_checks": [
+    "npm pack",
+    "archive runtime byte identity",
+    "isolated offline installation",
+    "installed in-file tests",
+    "offline npx help",
+    "exit-code propagation"
+  ],
+  "static_checks": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "black",
+        "--check",
+        "src/disker.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "flake8",
+        "src/disker.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "shellcheck",
+        "--shell=sh",
+        "bin/tool",
+        "src/inspect-drive.sh"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "bin/disker.cjs"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "python38_syntax": true,
+  "archive_sha256": "a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203",
+  "not_executed": [
+    "physical SSD acquisition",
+    "real filesystem mount",
+    "real /etc/fstab transaction",
+    "cold boot",
+    "Docker harness",
+    "remote GitHub CI",
+    "CPython 3.8 runtime"
+  ],
+  "publication": "github_repository_created_release_pending"
+}

@@ -1,0 +1,10 @@
+{
+  "artifact": "inspect-drive.original.sh",
+  "sha256": "a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203",
+  "bytes": 43453,
+  "received_as": "inspect-drive.sh",
+  "original_shebang": "#!/usr/bin/env bash",
+  "preserved_verbatim": true,
+  "known_report": "Terminal window closed on user execution; exact launch path unavailable",
+  "status": "Archived; do not execute this historical copy"
+}
