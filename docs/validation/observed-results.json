@@ -87,10 +87,161 @@
     "physical SSD acquisition",
     "real filesystem mount",
     "real /etc/fstab transaction",
-    "cold boot",
-    "Docker harness",
-    "remote GitHub CI",
-    "CPython 3.8 runtime"
+    "cold boot"
   ],
-  "publication": "github_repository_created_release_pending"
+  "publication": "github_repository_public_ci_passed_release_pending",
+  "remote_ci": {
+    "repository": "https://github.com/zarai-ai/disker",
+    "run_id": 47204136425,
+    "run_url": "https://github.com/zarai-ai/disker/actions/runs/47204136425",
+    "commit": "aa47483f1823d9aae2ded700200f6c39eeead9c3",
+    "conclusion": "success",
+    "runner_os": "Ubuntu 22.04.5",
+    "evidence": "GitHub Actions job summaries and decoded job logs",
+    "terminal_suite_also_included_in_full_suite": true,
+    "jobs": [
+      {
+        "job_id": 144603530955,
+        "name": "In-file tests / Python 3.8",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530955",
+        "conclusion": "success",
+        "full_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "all",
+          "tests": 124,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 9.563095,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.8.18"
+        },
+        "terminal_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "terminal",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 5.597053,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.8.18"
+        }
+      },
+      {
+        "job_id": 144603530877,
+        "name": "In-file tests / Python 3.12",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530877",
+        "conclusion": "success",
+        "full_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "all",
+          "tests": 124,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 10.613034,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        },
+        "terminal_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "terminal",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 5.852041,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        }
+      },
+      {
+        "job_id": 144603531137,
+        "name": "Unprivileged container fixtures",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531137",
+        "conclusion": "success",
+        "full_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "all",
+          "tests": 124,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 12.804483,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        },
+        "terminal_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "terminal",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 8.570195,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        },
+        "container_constraints": {
+          "unprivileged": true,
+          "host_device_passthrough": false,
+          "network": "none",
+          "capabilities": "all dropped",
+          "no_new_privileges": true,
+          "read_only_root": true,
+          "writable_fixture_storage": "temporary tmpfs"
+        }
+      },
+      {
+        "job_id": 144603531013,
+        "name": "Lint and local npm package",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531013",
+        "conclusion": "success",
+        "node_version": "v22.23.5",
+        "npm_version": "10.9.9",
+        "passed_checks": [
+          "Black formatting",
+          "flake8",
+          "ShellCheck active POSIX launchers",
+          "Node launcher syntax",
+          "npm pack with installation scripts disabled",
+          "isolated offline npx execution",
+          "isolated offline package installation"
+        ]
+      }
+    ]
+  },
+  "archive_role": "recorded local tested package build; not a final release checksum",
+  "npm_registry_published": false
 }

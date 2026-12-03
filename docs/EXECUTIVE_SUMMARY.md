@@ -33,4 +33,4 @@ The earlier script was reported to close a terminal window. Controlled pseudo-te
 
 This release inspects and persists read-only volumes. Writable `/home` migration and pooling remain planning aids; Windows artifacts and base-hive fields do not establish bootability. NTFS initially uses root access, while ext4 retains existing permissions.
 
-[Validation](VALIDATION.md) records the executed tests and package checks. Real hardware acquisition, cold boot, and local Docker integration were not exercised in the development environment; hardware and boot verification remain separate from the fixture and terminal tests.
+[Validation](VALIDATION.md) records the executed tests and package checks. The public CI run passed the full suite on Python 3.8 and 3.12, npm packaging and installation checks, and the unprivileged Docker harness. Real hardware acquisition and cold-boot verification remain separate from these fixture and terminal tests.

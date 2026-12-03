@@ -2,6 +2,14 @@
 
 ## Quick start
 
+Run the versioned GitHub release with Node.js 22+ and Python 3.8+ on Linux:
+
+```sh
+npx --yes --package=https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz disker --help
+```
+
+Replace `--help` with `inventory` to list drives. For ongoing use, [install the archive](#install-the-npm-archive) to make `disker` available as a command.
+
 From the checkout, list the drives and inspect the volume you want to understand:
 
 ```sh
@@ -58,8 +66,10 @@ Run launchers as commands in a terminal. They isolate their shell state and retu
 
 ## Install the npm archive
 
+Install the [v1.0.0 GitHub Release](https://github.com/zarai-ai/disker/releases/tag/v1.0.0) archive as your ordinary user:
+
 ```sh
-npm install --global ./disker-inspect-1.0.0.tgz
+npm install --global https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz
 disker --help
 disker self-test --json
 ```
@@ -67,9 +77,11 @@ disker self-test --json
 If your usual global prefix is not user-writable, use a Node version manager or an explicit user prefix:
 
 ```sh
-npm install --global --prefix "$HOME/.local" ./disker-inspect-1.0.0.tgz
+npm install --global --prefix "$HOME/.local" https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz
 "$HOME/.local/bin/disker" inventory
 ```
+
+The release includes `SHA256SUMS`. For a previously downloaded archive, use `npm install --global ./disker-inspect-1.0.0.tgz`.
 
 From the checkout, run the local package without a global installation:
 
@@ -79,7 +91,7 @@ npx --yes --package "$PWD" disker inventory --json
 
 For another working directory, replace `"$PWD"` with the checkout's absolute path. Put npx options before `disker`. The equivalent npm form is `npm exec --package=/absolute/path/to/disker -- disker inventory`.
 
-Until the registry release is actually published, use the archive or local directory. Do not substitute `npx disker`: that selects an unrelated registry package.
+These commands use the GitHub release archive or local directory. The npm registry package is not published; `npx disker` selects an unrelated registry package.
 
 ## Inventory and target selection
 
