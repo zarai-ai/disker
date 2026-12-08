@@ -1,4 +1,5 @@
-# Research applied to Disker
+<!-- Generated from templates/docs/RESEARCH.md.in; edit the template or config. -->
+# Research applied to Volstow
 
 The implementation uses primary manuals to turn requirements into explicit
 guards. These sources inform behavior; they are not a substitute for the
@@ -19,11 +20,24 @@ during the 2026-12-02 release preparation (America/Los_Angeles).
 | [systemd.mount](https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html) and [fstab(5)](https://man7.org/linux/man-pages/man5/fstab.5.html) | A reviewed UUID entry persists across boots and can be loaded live. Optional `nofail` data mounts need separate consumer dependencies; it is not a universal home-storage recommendation. Dump/check fields are `0 0` for this read-only workflow. |
 | [fsync(2)](https://man7.org/linux/man-pages/man2/fsync.2.html) and [rename(2)](https://man7.org/linux/man-pages/man2/rename.2.html) | Synchronize ledger contents and new directory entries before configuration edits. Atomic replacement preserves file metadata and checks expected bytes; cooperative locking does not control arbitrary privileged writers. |
 | [mergerfs minfreespace](https://trapexit.github.io/mergerfs/latest/config/minfreespace/) | A file stays on a single branch. Free-space reserves affect placement and reduce risk, but do not guarantee that growing downloads avoid `ENOSPC`. The tool emits choices rather than deploying a writable pool. |
-| [npm exec](https://docs.npmjs.com/cli/v12/commands/npm-exec/) and [package.json](https://docs.npmjs.com/cli/v12/configuring-npm/package-json/) | Expose a single `disker` bin, use an explicit package file allowlist, keep runtime dependencies and install hooks absent, and test local npx and tarball installation. |
+| [npm exec](https://docs.npmjs.com/cli/v12/commands/npm-exec/) and [package.json](https://docs.npmjs.com/cli/v12/configuring-npm/package-json/) | Expose a single `volstow` bin, use an explicit package file allowlist, keep runtime dependencies and install hooks absent, and test local npx and tarball installation. |
 | [Node child processes](https://nodejs.org/api/child_process.html) and [Python isolated mode](https://docs.python.org/3/using/cmdline.html#cmdoption-I) | Spawn Python with an argument array, `shell:false`, and `-I`; forward signals only to the child owned by the launcher. |
 
 The screenshot's suggested UUID-based `fstab` approach is conventional, but its
 description of a filesystem UUID as a hardware fingerprint is inaccurate. Its
 blanket recommendation of `nofail` for every secondary disk also omits consumer
-dependencies. Disker preserves the useful UUID/live-mount workflow while making
+dependencies. Volstow preserves the useful UUID/live-mount workflow while making
 those conditions explicit.
+
+## Identity and distribution
+
+Checked during the December 2026 identity and registry release work. Configuration separates presentation from existing storage records; this is a project compatibility decision, not a package-manager feature.
+
+| Primary source | Applied decision |
+| --- | --- |
+| [npm package name](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#name) | Research the exact registry name before selecting a public identity. Derive manifest name and single bin from the same configuration; do not make registry installation depend on a GitHub asset URL. |
+| [Yarn manifest](https://yarnpkg.com/configuration/manifest#preferUnplugged) | Set `preferUnplugged: true` so the external Python interpreter can open its real installed source and bundled configuration. |
+| [Yarn dlx](https://yarnpkg.com/cli/dlx) and [migration guide](https://yarnpkg.com/migration/guide) | Document Modern Yarn temporary execution and project installs; do not present the removed global command as current. |
+| [pnpm dlx](https://pnpm.io/10.x/cli/dlx) | Keep the one-off package name identical to the executable; test the installed runtime and configuration, not only package-manager exit status. |
+| [Bun add](https://bun.com/docs/pm/cli/add#global) and [bunx](https://bun.com/docs/pm/bunx) | Support global installation and one-off execution. The Node shebang still requires Node; Bun is an installer here, not a replacement runtime. |
+| [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/) | Future release automation uses repository-bound OIDC after the first authenticated publication and package-level trust configuration. A workflow file alone is not registry authorization. |

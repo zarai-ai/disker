@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# {{display_name}} — inspect an unfamiliar disk; keep reviewed mounts across reboots.
+#
+# +------------------------+------------------------------------------------+
+# | Section                | Purpose                                        |
+# |------------------------|------------------------------------------------|
+# | S1 Runtime             | Plain logs, safe commands, resolved identity   |
+# | S2 Evidence            | Inventory devices and verify their identity    |
+# | S3 Read-only mount     | Acquire read-only; release owned resources     |
+# | S4 Windows             | Read Windows installation/version evidence     |
+# | S5 Saved content       | Find user files; hash selected whole files     |
+# | S6 Reports             | Write evidence and measured results            |
+# | S7 Reviewed actions    | Plan, verify, apply, rollback and self-test     |
+# +------------------------+------------------------------------------------+
+#
+# Version: {{version}} | License: MIT | Author: {{publisher}} contributors
+# Runtime: Linux, CPython {{python_minimum}}+; acquisition uses standard util-linux tools.
+# Entry points: {{command}}; bin/tool; src/inspect-drive.sh (compatibility).
+# Identity: config/brand.json supplies the name; config/defaults.json supplies
+# release/runtime defaults and the stable storage namespace. Both are bundled.
+# This header is generated; edit templates/metadata.header.in, then run
+# python3 tools/project.py sync. The operational source below is edited directly.
+# Default: inventory only. Inspection does not edit fstab or repair filesystems.
+# Persistence: explicit plan -> verify -> apply; reviewed data mounts are RO.
+# HOLD_MOUNT=0 releases inspection mounts; 1 retains a completed verified mount.
+# DEBUG=0 keeps logs concise; 1 includes commands. TARGET, TOP_N=20 and
+# HASH_COUNT=50 retain the original inspection interface. No telemetry.
+# Reports: private /tmp/{{report_prefix}}-UTC_TIMESTAMP.RANDOM directories.
+# Terminal contract: plain text, no mode changes, no signals to parent shells.
+# Acquisition blocks source writes through its own read-only loop; unrelated
+# privileged writers and device firmware remain outside its control.
+# Self-tests: {{command}} self-test; fixtures and PTYs, no real disk mounts.
+# Provenance: archive/inspect-drive.original.sh retains the original bytes.
+# Research applied: isolated shims preserve caller shells; no-replay flags and
+# read-only loop acquisition protect evidence; UUID checks and mount dependencies
+# guide persistence. Whole-file hashing supports content comparison. Directory
+# fsync persists recovery records. Yarn unpacking gives Python a real file path.
+# Research citations (primary sources; application notes in docs/RESEARCH.md):
+# [R1] https://www.gnu.org/software/bash/manual/bash.html
+# [R2] https://man7.org/linux/man-pages/man8/losetup.8.html
+# [R3] https://docs.kernel.org/admin-guide/ext4.html
+# [R4] https://github.com/tuxera/ntfs-3g/wiki/Manual
+# [R5] https://libguestfs.org/hivexsh.1.html
+# [R6] https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html
+# [R7] https://trapexit.github.io/mergerfs/latest/config/minfreespace/
+# [R8] https://docs.npmjs.com/cli/v11/configuring-npm/package-json/
+# [R9] https://man7.org/linux/man-pages/man2/fsync.2.html
+# [R10] https://yarnpkg.com/configuration/manifest#preferUnplugged

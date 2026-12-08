@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 — unreleased
+
+### Added
+
+- Two-layer project configuration: one public name generates the CLI, package identity, repository links, metadata, documentation and artwork.
+- Deterministic `sync`, `check` and `watch` tooling with in-file rename and drift regressions.
+- `--print-launcher` for discovering the installed direct launcher across package managers.
+- Repeat-install checks for npm, pnpm, Yarn Modern and Bun, using the actual packed runtime and configuration.
+- A repository-bound npm publication workflow for use after authenticated package bootstrap and trusted-publisher setup.
+
+### Changed
+
+- Adopted Volstow as the public product, command and package name; renamed the GitHub repository to `zarai-ai/volstow`.
+- Neutral canonical filenames (`src/tool.py`, `bin/cli.cjs`) separate implementation paths from product naming.
+- Standard registry-based installation commands replace release-asset URLs in the installation interface; publication status stays explicit until the registry release is verified.
+- Existing schema-1 storage records retain their namespace so a rebrand does not invalidate reviewed plans, fstab ownership or rollback.
+- Public assets derive from configuration; historical release and forensic evidence retain their original identities.
+
+### Fixed
+
+- Yarn Plug’n’Play now unpacks the package so the external Python interpreter can open its installed source and configuration.
+- CLI identity no longer diverges from the package manifest or documentation after a configured rename.
+
 ## 1.0.0 — 2026-12-03
 
 ### Added

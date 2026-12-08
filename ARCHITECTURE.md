@@ -1,15 +1,21 @@
+<!-- Generated from templates/ARCHITECTURE.md.in; edit the template or config. -->
 # Architecture
 
 ## Implementation boundary
 
-`src/disker.py` is the canonical implementation and contains its own tests. Launchers provide transport only. There is no daemon, remote service, background scheduler, npm dependency graph, or runtime package installation.
+`src/tool.py` is the canonical implementation and contains its own tests. Launchers provide transport only. There is no daemon, remote service, background scheduler, npm dependency graph, or runtime package installation.
 
 | Surface | Responsibility |
 | --- | --- |
 | `bin/tool` | POSIX launcher for the system Python |
 | `src/inspect-drive.sh` | Compatibility launcher |
-| `bin/disker.cjs` | npm executable: direct Python child, argument/status/signal forwarding |
-| `src/disker.py` | CLI, evidence collection, persistence transactions, self-tests |
+| `bin/cli.cjs` | npm executable: direct Python child, argument/status/signal forwarding |
+| `src/tool.py` | CLI, evidence collection, persistence transactions, self-tests |
+| `config/brand.json` | Display identity, publisher, tagline, and visual theme |
+| `config/defaults.json` | Version, runtime requirements, stable storage namespace, and distribution settings |
+| `tools/project.py` | Resolve identity, render static surfaces, detect drift, and test rename behavior |
+| `tools/package_check.py` | Verify isolated package installation and installed payloads; in-file harness tests |
+| `templates/` | Editable sources for generated docs, metadata, manifests, and artwork |
 | `archive/inspect-drive.original.sh` | Preserved original, never an operational dependency |
 | `docs/` and root Markdown | Operator and maintainer documentation |
 
@@ -25,6 +31,20 @@ flowchart TD
     E --> H["Owned fstab block and ledger"]
     D --> I["Verified cleanup"]
 ```
+
+## Identity flow
+
+`load_project_config(root)` in the runtime is the single resolver. It reads both configuration layers relative to the installed `src/tool.py`; the caller's working directory and environment do not select another configuration file. The generator reuses that resolver and derives static template values from its result. The Node transport reads the generated manifest's executable name and leaves resolution to Python.
+
+| Surface | Update mechanism |
+| --- | --- |
+| Runtime help, version, progress, report headings | Read installed configuration on each invocation |
+| README, docs, manifest, source metadata header, artwork | Render templates with `tools/project.py sync`, or automatically with `watch` |
+| Generated-file agreement | `tools/project.py check` fails when rendered content differs |
+| Existing targets, fstab markers, transaction ledger | Retain `storage.namespace`; independent of display identity |
+| Registry release and hosted repository | Separate external publication or rename operation |
+
+The source filename and launchers are neutral. Regenerating the metadata header preserves the implementation beginning at the unique S1 boundary. Template validation completes before output writes; changed files are replaced atomically one at a time. This is not a multi-file filesystem transaction. A later sync or check detects incomplete regeneration after an interrupted write sequence.
 
 ## Sections
 
@@ -67,4 +87,4 @@ Logs use newline-delimited, timestamped messages on stderr. Progress uses period
 
 ## Verification layers
 
-The in-file standard-library suite separates S1–S7 cases and pseudo-terminal checks. Packaging checks verify the actual npm file list, argument forwarding, exit propagation, and local-directory/archive invocation. Neither layer substitutes for disposable-image kernel integration or physical-device validation. Real hardware mounts and Docker integration were not executed in this development environment.
+The runtime in-file standard-library suite separates S1–S7 cases and pseudo-terminal checks. The generator has in-file identity, rendering, drift, and provenance tests. The package checker has in-file harness tests and verifies repeat installation, actual installed payload bytes, launcher discovery, help, version, and installed runtime tests. Its local-archive and published-registry modes report different evidence. None substitutes for disposable-image kernel integration or physical-device validation; current observed results are recorded in [Validation](docs/VALIDATION.md).

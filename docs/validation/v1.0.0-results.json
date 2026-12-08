@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "canonical_sha256": "bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1",
+  "source_self_test": {
+    "schema_version": 1,
+    "version": "1.0.0",
+    "section": "all",
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successful": true,
+    "elapsed_seconds": 9.880725,
+    "real_block_device_operations": false,
+    "ordinary_fixture_files_written": true,
+    "real_mount_integration_tested": false,
+    "test_location": "in-file",
+    "runtime": "3.12.16"
+  },
+  "installed_self_test": {
+    "schema_version": 1,
+    "version": "1.0.0",
+    "section": "all",
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successful": true,
+    "elapsed_seconds": 9.540979,
+    "real_block_device_operations": false,
+    "ordinary_fixture_files_written": true,
+    "real_mount_integration_tested": false,
+    "test_location": "in-file",
+    "runtime": "3.13.5"
+  },
+  "node_version": "v24.22.3",
+  "npm_version": "11.19.1",
+  "package_checks": [
+    "npm pack",
+    "archive runtime byte identity",
+    "isolated offline installation",
+    "installed in-file tests",
+    "offline npx help",
+    "exit-code propagation"
+  ],
+  "static_checks": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "black",
+        "--check",
+        "src/disker.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "flake8",
+        "src/disker.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "shellcheck",
+        "--shell=sh",
+        "bin/tool",
+        "src/inspect-drive.sh"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "bin/disker.cjs"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "python38_syntax": true,
+  "archive_sha256": "99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10",
+  "not_executed": [
+    "physical SSD acquisition",
+    "real filesystem mount",
+    "real /etc/fstab transaction",
+    "cold boot"
+  ],
+  "publication": "github_v1.0.0_release_published_and_public_installation_verified",
+  "remote_ci": {
+    "repository": "https://github.com/zarai-ai/disker",
+    "run_id": 47204136425,
+    "run_url": "https://github.com/zarai-ai/disker/actions/runs/47204136425",
+    "commit": "aa47483f1823d9aae2ded700200f6c39eeead9c3",
+    "conclusion": "success",
+    "runner_os": "Ubuntu 22.04.5",
+    "evidence": "GitHub Actions job summaries and decoded job logs",
+    "terminal_suite_also_included_in_full_suite": true,
+    "jobs": [
+      {
+        "job_id": 144603530955,
+        "name": "In-file tests / Python 3.8",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530955",
+        "conclusion": "success",
+        "full_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "all",
+          "tests": 124,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 9.563095,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.8.18"
+        },
+        "terminal_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "terminal",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 5.597053,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.8.18"
+        }
+      },
+      {
+        "job_id": 144603530877,
+        "name": "In-file tests / Python 3.12",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530877",
+        "conclusion": "success",
+        "full_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "all",
+          "tests": 124,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 10.613034,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        },
+        "terminal_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "terminal",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 5.852041,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        }
+      },
+      {
+        "job_id": 144603531137,
+        "name": "Unprivileged container fixtures",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531137",
+        "conclusion": "success",
+        "full_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "all",
+          "tests": 124,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 12.804483,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        },
+        "terminal_suite": {
+          "schema_version": 1,
+          "version": "1.0.0",
+          "section": "terminal",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true,
+          "elapsed_seconds": 8.570195,
+          "real_block_device_operations": false,
+          "ordinary_fixture_files_written": true,
+          "real_mount_integration_tested": false,
+          "test_location": "in-file",
+          "runtime": "3.12.16"
+        },
+        "container_constraints": {
+          "unprivileged": true,
+          "host_device_passthrough": false,
+          "network": "none",
+          "capabilities": "all dropped",
+          "no_new_privileges": true,
+          "read_only_root": true,
+          "writable_fixture_storage": "temporary tmpfs"
+        }
+      },
+      {
+        "job_id": 144603531013,
+        "name": "Lint and local npm package",
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531013",
+        "conclusion": "success",
+        "node_version": "v22.23.5",
+        "npm_version": "10.9.9",
+        "passed_checks": [
+          "Black formatting",
+          "flake8",
+          "ShellCheck active POSIX launchers",
+          "Node launcher syntax",
+          "npm pack with installation scripts disabled",
+          "isolated offline npx execution",
+          "isolated offline package installation"
+        ]
+      }
+    ]
+  },
+  "archive_role": "published GitHub v1.0.0 release archive",
+  "npm_registry_published": false,
+  "archive_bytes": 80711,
+  "public_release": {
+    "tag": "v1.0.0",
+    "release_url": "https://github.com/zarai-ai/disker/releases/tag/v1.0.0",
+    "commit": "d1e8dc58bc058e84e93b36262cbc51384d1dcf9c",
+    "archive_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz",
+    "checksum_asset": "SHA256SUMS.txt",
+    "checksum_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/SHA256SUMS.txt",
+    "download_verification": {
+      "release_url": "https://github.com/zarai-ai/disker/releases/tag/v1.0.0",
+      "commit": "d1e8dc58bc058e84e93b36262cbc51384d1dcf9c",
+      "archive_sha256": "99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10",
+      "archive_bytes": 80711,
+      "canonical_sha256": "bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1",
+      "executable_modes_verified": true,
+      "checksum_verified": true,
+      "dependencies": 0,
+      "install_hooks": 0
+    },
+    "installation_verification": {
+      "schema_version": 1,
+      "remote_archive_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz",
+      "fresh_cache": true,
+      "ordinary_user_package_execution": true,
+      "node_version": "v24.22.3",
+      "npm_version": "11.19.1",
+      "checks": [
+        {
+          "check": "public-npx-help",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 13.194,
+          "passed": true
+        },
+        {
+          "check": "public-npm-install",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 3.982,
+          "passed": true
+        },
+        {
+          "check": "installed-version",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 0.237,
+          "passed": true
+        },
+        {
+          "check": "installed-self-test",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "elapsed_seconds": 9.852,
+          "passed": true
+        },
+        {
+          "check": "literal-argument-rejection",
+          "exit_code": 13,
+          "expected_exit_code": 13,
+          "elapsed_seconds": 0.145,
+          "passed": true
+        }
+      ],
+      "installed_self_test": {
+        "schema_version": 1,
+        "version": "1.0.0",
+        "section": "all",
+        "tests": 124,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true,
+        "elapsed_seconds": 9.512655,
+        "real_block_device_operations": false,
+        "ordinary_fixture_files_written": true,
+        "real_mount_integration_tested": false,
+        "test_location": "in-file",
+        "runtime": "3.13.5"
+      }
+    },
+    "workflows": [
+      {
+        "role": "release publication",
+        "run_id": 47206328334,
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47206328334",
+        "conclusion": "success",
+        "all_steps_succeeded": true
+      },
+      {
+        "role": "release tag CI",
+        "run_id": 47206326525,
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47206326525",
+        "conclusion": "success",
+        "successful_jobs": 4
+      },
+      {
+        "role": "main candidate CI",
+        "run_id": 47206119995,
+        "url": "https://github.com/zarai-ai/disker/actions/runs/47206119995",
+        "conclusion": "success",
+        "successful_jobs": 4
+      }
+    ]
+  },
+  "preserved_original": {
+    "path": "archive/inspect-drive.original.sh",
+    "sha256": "a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203",
+    "bytes": 43453,
+    "role": "original supplied script; preserved before redesign"
+  }
+}

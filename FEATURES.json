@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
-  "name": "Disker",
-  "version": "1.0.0",
-  "npm_package": "disker-inspect",
-  "command": "disker",
-  "canonical_implementation": "src/disker.py",
+  "name": "Volstow",
+  "version": "1.1.0",
+  "npm_package": "volstow",
+  "command": "volstow",
+  "canonical_implementation": "src/tool.py",
   "entrypoints": {
     "direct": "bin/tool",
     "compatibility": "src/inspect-drive.sh",
-    "npm": "bin/disker.cjs"
+    "npm": "bin/cli.cjs",
+    "discovery": "--print-launcher"
   },
   "runtime": {
     "os": "linux",
@@ -235,8 +236,8 @@
   "validation_boundaries": {
     "in_file_tests": "standard-library fixtures and pseudo-terminals; consult current test output",
     "real_hardware_mounts": "not executed in this development environment",
-    "docker_integration": "not executed in this development environment",
-    "npm_registry_publication": "not published"
+    "docker_integration": "See versioned observed-results files for executed CI evidence.",
+    "npm_registry_publication": "See distribution.registry_published and the exact registry version."
   },
   "limitations": [
     "Read-only acquisition does not control unrelated privileged writers or device firmware.",
@@ -273,5 +274,35 @@
     "log_stream": "stderr",
     "terminal_controls_escaped": true,
     "tty_modes_modified": false
+  },
+  "configuration": {
+    "layers": [
+      "config/defaults.json",
+      "config/brand.json"
+    ],
+    "identity_key": "brand.name",
+    "runtime_loading": "installation-relative; immediate on next launch",
+    "static_sync": "python3 tools/project.py sync",
+    "live_sync": "python3 tools/project.py watch",
+    "ci_drift_check": "python3 tools/project.py check",
+    "storage_identity_separate": true
+  },
+  "distribution": {
+    "registry": "https://registry.npmjs.org",
+    "registry_published": false,
+    "publication_bound_to_exact_coordinate": true,
+    "install_managers": [
+      "npm",
+      "pnpm",
+      "bun"
+    ],
+    "one_off_runners": [
+      "npx",
+      "pnpm dlx",
+      "yarn dlx",
+      "bunx"
+    ],
+    "yarn_prefer_unplugged": true,
+    "install_hooks": false
   }
 }

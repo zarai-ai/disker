@@ -1,0 +1,69 @@
+# {{display_name}}
+
+![{{display_name}} — {{tagline}}](assets/hero.svg)
+
+**{{tagline}}**
+
+[![CI]({{repo_url}}/actions/workflows/ci.yml/badge.svg?branch=main)]({{repo_url}}/actions/workflows/ci.yml) · [Usage](docs/USAGE.md) · [Releases]({{repo_url}}/releases)
+
+An old SSD can hold years of work. {{display_name}} finds the saved files, reads Windows version details, and gives a useful volume a stable place on your Linux machine.
+
+| Your next step | What you get |
+| --- | --- |
+| **See the drive** | Capacity, filesystem, UUID, and current mounts in one inventory. |
+| **Find the work** | User profiles, large saved files, Windows evidence, and selected whole-file hashes. |
+| **Keep it available** | A persistent read-only NTFS/ext4 mount, applied without a reboot and backed by scoped rollback. |
+
+## Install
+
+{{registry_notice}}Linux · Python {{python_minimum}}+ · Node.js {{node_minimum}}+ for npm-family launchers
+
+```sh
+npm install -g {{package_name}}
+{{command}} inventory
+```
+
+| Package manager | Install or run |
+| --- | --- |
+| npm | `npm install -g {{package_name}}` |
+| pnpm | `pnpm add -g {{package_name}}` |
+| Bun | `bun add -g {{package_name}}` |
+| Yarn Modern | `yarn dlx {{package_name}} --help` |
+
+Try it without a global install: **`npx {{package_name}} --help`**. The [installation guide](docs/USAGE.md#installation) covers all launchers, pinned versions, and a checkout with no Node requirement.
+
+## Find what’s on the drive
+
+Choose the intended UUID from the inventory, then run:
+
+```sh
+sudo "$({{command}} --print-launcher)" inspect --target /dev/disk/by-uuid/YOUR_UUID
+```
+
+Inspection prints `REPORT_DIR=…`. Start with `summary.txt` for saved-file totals, `windows_evidence.json` for Windows details, and `top_files.csv` for large files and hashes. `status.json` records whether collection completed. Add `--hash-count 0` for a faster first pass, or `--dry-run` for a preview.
+
+## Keep the volume within reach
+
+```sh
+sudo "$({{command}} --print-launcher)" plan --report /tmp/{{report_prefix}}-ACTUAL --label windows > plan.json
+```
+
+The [plan → verify → apply workflow](docs/USAGE.md#reviewed-read-only-persistence) saves a UUID-based boot mount and activates it immediately. You can review the exact change and roll it back. Reports remain on your machine; nothing uploads automatically.
+
+## Questions
+
+**Will it change what’s on the SSD?** Inspection and persistent data mounts are read-only. The persistence command changes only its owned host configuration after verification.
+
+**Does it merge my home directories?** It provides evidence and a decision matrix for bind mounts or pooling. Writable migration and pooling need a separate plan; existing files are preserved.
+
+**Do I need npm?** No. Clone the repository and run `./bin/tool inventory` with Python. [Requirements and examples](docs/USAGE.md#requirements).
+
+**What is verified?** In-file tests, pseudo-terminal checks, and package-install checks are documented in [Validation](docs/VALIDATION.md). Windows artifacts describe an installation; they do not prove bootability.
+
+[Usage](docs/USAGE.md) · [Features](FEATURES.json) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+---
+
+**[{{publisher}}](https://github.com/{{publisher}})** — {{maker_tagline}}<br>
+<sub>{{maker_signature}} · “{{maker_motto}}”</sub><br>
+<sub>{{maker_credit}} · MIT licensed.</sub>

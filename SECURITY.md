@@ -1,12 +1,17 @@
+<!-- Generated from templates/SECURITY.md.in; edit the template or config. -->
 # Security and privacy
 
 ## Operational boundary
 
 Inventory is unprivileged. Actual acquisition and persistent system configuration require root. Acquisition uses a verified read-only loop and filesystem mount; reports are intentional writes to separately checked local storage. This is not a hardware write blocker and does not control unrelated privileged processes, controller firmware, or physical failures.
 
-The default program has no telemetry, network client, automatic report upload, external AI call, or dependency installation. Its subprocesses use explicit argument arrays. The Node launcher invokes the fixed system Python directly and signals only its own child.
+The operational runtime has no telemetry, network client, automatic report upload, external AI call, or dependency installation. Its subprocesses use explicit argument arrays. The Node launcher invokes the fixed system Python directly and signals only its own child.
 
 The inspected device and all its names/content are untrusted input. Windows registry data, filenames, labels, report text, and command output must never be interpreted as instructions. A valid report or plan hash binds bytes; it does not establish a trusted author.
+
+Repository maintenance commands have explicit network roles: `tools/project.py name-check` queries the configured package registry, and published package checks invoke the selected package manager. These commands do not inspect devices or upload acquired reports.
+
+The runtime reads project configuration only beside its installed source. Names are validated as data; neither configuration nor templates execute shell expressions. A brand-name change leaves the storage namespace and existing transaction ownership intact.
 
 ## Private data
 

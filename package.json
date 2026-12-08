@@ -1,56 +1,30 @@
 {
-  "name": "disker-inspect",
-  "version": "1.0.0",
+  "name": "volstow",
+  "version": "1.1.0",
   "description": "Find saved files, inspect Windows drives, and keep read-only volumes mounted on Linux.",
   "license": "MIT",
+  "author": "zarai-ai",
   "bin": {
-    "disker": "bin/disker.cjs"
+    "volstow": "bin/cli.cjs"
   },
   "files": [
-    "bin/disker.cjs",
-    "bin/tool",
-    "src/disker.py",
-    "src/inspect-drive.sh",
-    "README.md",
-    "assets/disker-hero.svg",
-    "THEORY.md",
-    "ARCHITECTURE.md",
-    "AGENTS.md",
-    "FEATURES.json",
-    "CONTRIBUTING.md",
-    "CHANGELOG.md",
-    "LICENSE",
-    "SECURITY.md",
-    "TODOs.md",
-    "docs/",
-    "BUILD-LOG.md",
-    "pyproject.toml",
-    ".flake8"
+    "bin/cli.cjs", "bin/tool", "src/tool.py", "src/inspect-drive.sh",
+    "config/defaults.json", "config/brand.json", "README.md", "assets/hero.svg",
+    "THEORY.md", "ARCHITECTURE.md", "AGENTS.md", "FEATURES.json", "CONTRIBUTING.md",
+    "CHANGELOG.md", "LICENSE", "SECURITY.md", "TODOs.md", "docs/"
   ],
-  "os": [
-    "linux"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
+  "os": ["linux"],
+  "engines": {"node": ">=22"},
+  "preferUnplugged": true,
   "scripts": {
-    "test": "python3 -I src/disker.py self-test --json"
+    "test": "python3 -I src/tool.py self-test --json",
+    "brand:sync": "python3 -I tools/project.py sync",
+    "brand:check": "python3 -I tools/project.py check",
+    "brand:watch": "python3 -I tools/project.py watch"
   },
-  "keywords": [
-    "linux",
-    "disk",
-    "ntfs",
-    "ext4",
-    "inspection",
-    "read-only",
-    "storage"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zarai-ai/disker.git"
-  },
-  "homepage": "https://github.com/zarai-ai/disker#readme",
-  "bugs": {
-    "url": "https://github.com/zarai-ai/disker/issues"
-  }
+  "keywords": ["linux", "disk", "ntfs", "ext4", "inspection", "mount", "storage"],
+  "repository": {"type": "git", "url": "git+https://github.com/zarai-ai/volstow.git"},
+  "homepage": "https://github.com/zarai-ai/volstow#readme",
+  "bugs": {"url": "https://github.com/zarai-ai/volstow/issues"},
+  "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org"}
 }

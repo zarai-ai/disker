@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -9,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 defaults:
@@ -34,13 +36,17 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Runtime
         run: python3 --version
+      - name: Generated identity agreement
+        run: python3 -I tools/project.py check
+      - name: In-file identity tests
+        run: python3 -I tools/project.py self-test
       - name: In-file suite
-        run: python3 -I src/disker.py self-test --json
+        run: python3 -I src/tool.py self-test --json
       - name: Terminal lifecycle suite
-        run: python3 -I src/disker.py self-test --section terminal --json
+        run: python3 -I src/tool.py self-test --section terminal --json
 
   lint-and-package:
-    name: Lint and local npm package
+    name: Lint and packaging helpers
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -58,25 +64,63 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check -r requirements-dev.txt
       - name: Python formatting and lint
         run: |
-          python3 -m black --check src/disker.py
-          python3 -m flake8 src/disker.py
+          python3 -m black --check src/tool.py tools/
+          python3 -m flake8 src/tool.py tools/
       - name: Active launchers
         run: |
           shellcheck --shell=sh bin/tool src/inspect-drive.sh
-          node --check bin/disker.cjs
-      - name: Pack and execute the archive in an isolated npm environment
+          node --check bin/cli.cjs
+      - name: In-file package checker tests
+        run: python3 -I tools/package_check.py self-test
+
+  package-managers:
+    name: Repeat install / ${{ matrix.manager }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        manager: [npm, pnpm, yarn, bun]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install the selected pinned manager
+        env:
+          TOOL_MANAGER: ${{ matrix.manager }}
         run: |
-          disker_package_test=$(mktemp -d)
-          trap 'rm -rf -- "$disker_package_test"' EXIT
-          mkdir "$disker_package_test/pack" "$disker_package_test/work" "$disker_package_test/cache" "$disker_package_test/prefix"
-          npm pack --ignore-scripts --json --pack-destination "$disker_package_test/pack" > "$disker_package_test/pack.json"
-          disker_tarball=$(node -e 'const fs = require("node:fs"); const path = require("node:path"); const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); if (p.length !== 1) process.exit(1); process.stdout.write(path.join(process.argv[2], p[0].filename));' "$disker_package_test/pack.json" "$disker_package_test/pack")
-          cd "$disker_package_test/work"
-          npx --offline --ignore-scripts --yes --cache "$disker_package_test/cache" --package "$disker_tarball" disker --help > "$disker_package_test/npx-help.txt"
-          python3 -c 'from pathlib import Path; import sys; assert "usage: disker" in Path(sys.argv[1]).read_text()' "$disker_package_test/npx-help.txt"
-          npm install --global --offline --ignore-scripts --no-audit --no-fund --cache "$disker_package_test/cache" --prefix "$disker_package_test/prefix" "$disker_tarball"
-          "$disker_package_test/prefix/bin/disker" --help > "$disker_package_test/installed-help.txt"
-          python3 -c 'from pathlib import Path; import sys; assert "usage: disker" in Path(sys.argv[1]).read_text()' "$disker_package_test/installed-help.txt"
+          case "$TOOL_MANAGER" in
+            npm) exit 0 ;;
+            pnpm) tool_spec=pnpm@12.26.0 ;;
+            yarn) tool_spec=@yarnpkg/cli-dist@4.19.0 ;;
+            bun) tool_spec=@oven/bun-linux-x64@1.4.5 ;;
+          esac
+          npm install --global --prefix "$RUNNER_TEMP/manager" --ignore-scripts --no-audit --no-fund "$tool_spec"
+          if [ "$TOOL_MANAGER" = pnpm ]; then
+            node "$RUNNER_TEMP/manager/lib/node_modules/pnpm/install.js"
+          fi
+          if [ "$TOOL_MANAGER" = bun ]; then
+            printf '%s/manager/lib/node_modules/@oven/bun-linux-x64/bin\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          fi
+          printf '%s/manager/bin\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Check identity and pack
+        run: |
+          python3 -I tools/project.py check
+          mkdir "$RUNNER_TEMP/package"
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP/package" > "$RUNNER_TEMP/pack.json"
+      - name: Verify two installs and the installed runtime
+        env:
+          TOOL_MANAGER: ${{ matrix.manager }}
+        run: |
+          tool_archive=$(python3 -c 'import json,os; from pathlib import Path; root=Path(os.environ["RUNNER_TEMP"]); print(root / "package" / json.loads((root/"pack.json").read_text())[0]["filename"])')
+          python3 -I tools/package_check.py --manager "$TOOL_MANAGER" --archive "$tool_archive"
 
   container:
     name: Unprivileged container fixtures
@@ -87,16 +131,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the fixture image
-        run: docker build --pull --tag disker-selftest .
+        run: docker build --pull --tag tool-selftest .
       - name: In-file suite without host devices or network
         run: >-
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges
           --read-only --pids-limit 128
-          --tmpfs /var/tmp/disker-fixtures:rw,nosuid,nodev,noexec,mode=0700,uid=10001,gid=10001,size=128m
-          disker-selftest
+          --tmpfs /var/tmp/tool-fixtures:rw,exec,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m
+          tool-selftest
       - name: Terminal fixtures inside the container
         run: >-
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges
           --read-only --pids-limit 128
-          --tmpfs /var/tmp/disker-fixtures:rw,nosuid,nodev,noexec,mode=0700,uid=10001,gid=10001,size=128m
-          disker-selftest self-test --section terminal --json
+          --tmpfs /var/tmp/tool-fixtures:rw,exec,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m
+          tool-selftest self-test --section terminal --json

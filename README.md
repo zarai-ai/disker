@@ -1,87 +1,73 @@
-# Disker
+<!-- Generated from templates/README.md.in; edit the template or config. -->
+# Volstow
 
-![Disker — know what is on that drive, and keep it within reach.](assets/disker-hero.svg)
+![Volstow — Know what’s on that drive. Keep it within reach.](assets/hero.svg)
 
 **Know what’s on that drive. Keep it within reach.**
 
-[![CI](https://github.com/zarai-ai/disker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zarai-ai/disker/actions/workflows/ci.yml) · [Download v1.0.0](https://github.com/zarai-ai/disker/releases/tag/v1.0.0)
+[![CI](https://github.com/zarai-ai/volstow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zarai-ai/volstow/actions/workflows/ci.yml) · [Usage](docs/USAGE.md) · [Releases](https://github.com/zarai-ai/volstow/releases)
 
-An old SSD can hold years of work. Disker helps you find the saved files, read Windows version details, and give a useful volume a stable place on your Linux machine.
+An old SSD can hold years of work. Volstow finds the saved files, reads Windows version details, and gives a useful volume a stable place on your Linux machine.
 
-| Your next step | What Disker gives you |
+| Your next step | What you get |
 | --- | --- |
-| **See the drive** | Capacity, filesystem, UUID, and current mount information in one inventory. |
-| **Find the work** | User profiles, large saved files, Windows version fields, and up to 50 whole-file SHA-256 hashes. |
-| **Keep it available** | A persistent read-only NTFS/ext4 mount, applied immediately with a plan you can inspect and roll back. |
+| **See the drive** | Capacity, filesystem, UUID, and current mounts in one inventory. |
+| **Find the work** | User profiles, large saved files, Windows evidence, and selected whole-file hashes. |
+| **Keep it available** | A persistent read-only NTFS/ext4 mount, applied without a reboot and backed by scoped rollback. |
 
-## Try it
+## Install
 
-On Linux with Python 3.8+ and Node.js 22+, run the versioned GitHub release directly:
+> The registry release is being prepared. The registry commands below
+> are the intended installation interface and are not published yet.
 
-```sh
-npx --yes --package=https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz disker --help
-```
-
-For the short command at any time, install the same archive and list your drives:
+Linux · Python 3.8+ · Node.js 22+ for npm-family launchers
 
 ```sh
-npm install --global https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz
-disker inventory
+npm install -g volstow
+volstow inventory
 ```
 
-The package is **`disker-inspect`**; the command is **`disker`**. Distribution is through GitHub Releases, with no npm dependencies or installation hooks. [Usage](docs/USAGE.md#install-the-npm-archive) covers a user-owned install prefix and local archives.
+| Package manager | Install or run |
+| --- | --- |
+| npm | `npm install -g volstow` |
+| pnpm | `pnpm add -g volstow` |
+| Bun | `bun add -g volstow` |
+| Yarn Modern | `yarn dlx volstow --help` |
+
+Try it without a global install: **`npx volstow --help`**. The [installation guide](docs/USAGE.md#installation) covers all launchers, pinned versions, and a checkout with no Node requirement.
 
 ## Find what’s on the drive
 
-Choose the intended UUID from the inventory. With the [system tools](docs/USAGE.md#requirements) installed, elevate the package's direct launcher:
+Choose the intended UUID from the inventory, then run:
 
 ```sh
-disker_package_root="$(npm root --global)/disker-inspect"
-sudo "$disker_package_root/bin/tool" inspect --target /dev/disk/by-uuid/YOUR_UUID
+sudo "$(volstow --print-launcher)" inspect --target /dev/disk/by-uuid/YOUR_UUID
 ```
 
-Inspection prints `REPORT_DIR=…`; read its private report with `sudo`. Start with `summary.txt` for saved-file totals, `windows_evidence.json` for Windows details, and `top_files.csv` for selected files and hashes. `status.json` tells you whether collection completed.
-
-For a faster first pass, add `--hash-count 0`. Use `--verbose` for detailed progress or `--dry-run` to preview the acquisition.
+Inspection prints `REPORT_DIR=…`. Start with `summary.txt` for saved-file totals, `windows_evidence.json` for Windows details, and `top_files.csv` for large files and hashes. `status.json` records whether collection completed. Add `--hash-count 0` for a faster first pass, or `--dry-run` for a preview.
 
 ## Keep the volume within reach
 
-Start a mount plan from the inspection report:
-
 ```sh
-sudo "$disker_package_root/bin/tool" plan --report /tmp/drive-inspect-ACTUAL --label windows > plan.json
+sudo "$(volstow --print-launcher)" plan --report /tmp/drive-inspect-ACTUAL --label windows > plan.json
 ```
 
-The [plan → verify → apply workflow](docs/USAGE.md#reviewed-read-only-persistence) creates a stable `/mnt/disker-windows` mount and saves its boot configuration. It works without rebooting and includes scoped rollback. Persistent mounts support NTFS and ext4 on direct disks or partitions.
+The [plan → verify → apply workflow](docs/USAGE.md#reviewed-read-only-persistence) saves a UUID-based boot mount and activates it immediately. You can review the exact change and roll it back. Reports remain on your machine; nothing uploads automatically.
 
-<details>
-<summary>Run a local checkout (no npm required)</summary>
+## Questions
 
-```sh
-git clone https://github.com/zarai-ai/disker.git
-cd disker
-./bin/tool inventory
-sudo ./bin/tool inspect --target /dev/disk/by-uuid/YOUR_UUID
-```
+**Will it change what’s on the SSD?** Inspection and persistent data mounts are read-only. The persistence command changes only its owned host configuration after verification.
 
-The checkout also works with local npx:
+**Does it merge my home directories?** It provides evidence and a decision matrix for bind mounts or pooling. Writable migration and pooling need a separate plan; existing files are preserved.
 
-```sh
-npx --yes --package "$PWD" disker inventory --json
-```
+**Do I need npm?** No. Clone the repository and run `./bin/tool inventory` with Python. [Requirements and examples](docs/USAGE.md#requirements).
 
-</details>
+**What is verified?** In-file tests, pseudo-terminal checks, and package-install checks are documented in [Validation](docs/VALIDATION.md). Windows artifacts describe an installation; they do not prove bootability.
 
-## Built for a clear handoff
-
-Reports stay on your machine as JSON, CSV, and readable text. Logs explain what is happening; reports record unavailable evidence and cleanup outcomes. In-file regression tests, terminal tests, and archive-install checks are documented in [Validation](docs/VALIDATION.md).
-
-Inspection and persistent mounts are read-only. NTFS mounts initially use root access; ext4 keeps existing permissions. Windows evidence describes files and the base registry hive; it does not certify bootability or drive health. Writable migration and pooling remain separate planning decisions. [Usage](docs/USAGE.md) covers the operational details.
-
-[Usage](docs/USAGE.md) · [Features](FEATURES.json) · [Theory](THEORY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Usage](docs/USAGE.md) · [Features](FEATURES.json) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ---
 
 **[zarai-ai](https://github.com/zarai-ai)** — Building a better tomorrow, today.<br>
-<sub>An “Anti-Intelligence” Production · “Quantum supremacy will be OURS!”</sub><br>
+<sub>An ‘Anti-Intelligence’ Production · “Quantum supremacy will be OURS!”</sub><br>
 <sub>EchoAI Labs · MIT licensed.</sub>

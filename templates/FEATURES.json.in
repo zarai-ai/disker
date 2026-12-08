@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "name": "{{display_name}}",
+  "version": "{{version}}",
+  "npm_package": "{{package_name}}",
+  "command": "{{command}}",
+  "canonical_implementation": "src/tool.py",
+  "entrypoints": {
+    "direct": "bin/tool",
+    "compatibility": "src/inspect-drive.sh",
+    "npm": "bin/cli.cjs",
+    "discovery": "--print-launcher"
+  },
+  "runtime": {
+    "os": "linux",
+    "python_minimum": "{{python_minimum}}",
+    "npm_launcher_node_minimum": "{{node_minimum}}",
+    "npm_dependencies": [],
+    "runtime_package_installation": false,
+    "network_calls": false,
+    "telemetry": false
+  },
+  "commands": [
+    {
+      "name": "inventory",
+      "default": true,
+      "requires_root": false,
+      "output": "table or JSON",
+      "creates_report_directory": false,
+      "mounts_filesystems": false,
+      "safe_by_default": true,
+      "changes_host_configuration": false
+    },
+    {
+      "name": "inspect",
+      "requires_root": true,
+      "dry_run_requires_root": false,
+      "dry_run_probes": false,
+      "dry_run_writes_reports": false,
+      "output": "private inspection report directory",
+      "options": [
+        "--target",
+        "--top",
+        "--hash-count",
+        "--hold-mount",
+        "--dry-run",
+        "--verbose"
+      ],
+      "safe_by_default": true,
+      "changes_host_configuration": false
+    },
+    {
+      "name": "plan",
+      "input": [
+        "--report",
+        "--label"
+      ],
+      "output": "JSON stdout",
+      "modifies_inspection_report": false,
+      "safe_by_default": true,
+      "changes_host_configuration": false
+    },
+    {
+      "name": "verify",
+      "input": [
+        "--report",
+        "--plan"
+      ],
+      "output": "JSON stdout",
+      "modifies_inspection_report": false,
+      "safe_by_default": true,
+      "changes_host_configuration": false
+    },
+    {
+      "name": "apply",
+      "input": [
+        "--report",
+        "--plan",
+        "--verification",
+        "--confirm"
+      ],
+      "dry_run": true,
+      "output": "JSON stdout",
+      "requires_root": true,
+      "safe_by_default": true,
+      "changes_host_configuration": true,
+      "explicit_confirmation_required": true
+    },
+    {
+      "name": "rollback",
+      "input": [
+        "--report",
+        "--plan",
+        "--confirm"
+      ],
+      "dry_run": true,
+      "output": "JSON stdout",
+      "requires_root": true,
+      "safe_by_default": true,
+      "changes_host_configuration": true,
+      "explicit_confirmation_required": true
+    },
+    {
+      "name": "self-test",
+      "input": [
+        "--section",
+        "--json"
+      ],
+      "sections": [
+        "all",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "terminal"
+      ],
+      "external_test_logic": false,
+      "requires_root": false,
+      "safe_by_default": true,
+      "changes_host_configuration": false
+    }
+  ],
+  "sections": {
+    "S1": "Runtime and lifecycle",
+    "S2": "Device identity",
+    "S3": "Protected acquisition",
+    "S4": "Windows evidence",
+    "S5": "Saved-content inventory",
+    "S6": "Reports and measured results",
+    "S7": "Reviewed persistence and self-test"
+  },
+  "acquisition": {
+    "filesystem_types": [
+      "ntfs",
+      "ext2",
+      "ext3",
+      "ext4",
+      "xfs",
+      "vfat",
+      "exfat"
+    ],
+    "read_only_loop": true,
+    "required_mount_flags": [
+      "ro",
+      "nosuid",
+      "nodev",
+      "noexec"
+    ],
+    "changes_original_device_read_only_flag": false,
+    "no_recovery_options": {
+      "ntfs": "norecover,no_def_opts",
+      "ext3": "noload",
+      "ext4": "noload",
+      "xfs": "norecovery"
+    },
+    "container_activation": false,
+    "automatic_size_range_bytes": [
+      2700000000000,
+      3600000000000
+    ],
+    "explicit_target_outside_size_range": true
+  },
+  "content": {
+    "profile_trees": [
+      "Users",
+      "Windows.old/Users",
+      "home"
+    ],
+    "whole_file_hash": "SHA-256",
+    "default_hash_count": 50,
+    "maximum_hash_count": 50,
+    "symlink_traversal": false,
+    "windows_registry_source": "base SOFTWARE hive",
+    "registry_log_replay": false,
+    "bootability_test": false,
+    "physical_health_certification": false,
+    "directory_traversal": "streaming depth-first with directory identity checks",
+    "directory_depth_limit": 128,
+    "directory_entry_queue": "one entry processed before requesting the next; summary groups still scale with output"
+  },
+  "persistence": {
+    "source_node_types": [
+      "disk",
+      "part"
+    ],
+    "filesystem_types": [
+      "ntfs",
+      "ext4"
+    ],
+    "mode": "read-only",
+    "target_template": "/mnt/{{state_namespace}}-LABEL",
+    "plan_digest": "SHA-256 of canonical plan JSON excluding sha256 field",
+    "verification_required_before_apply": true,
+    "confirm_exact_plan_digest": true,
+    "fstab_dump": 0,
+    "fstab_passno": 0,
+    "ledger_directory": "/var/lib/{{state_namespace}}",
+    "successful_apply_idempotent_after_reverification": true,
+    "inactive_owned_mount_remounted_on_reapply": true,
+    "persistence_preview_uses_execution_preflight": true,
+    "preview_operations": [
+      "apply",
+      "remount",
+      "noop",
+      "rollback"
+    ],
+    "recovered_or_rolled_back_ledger_reuse": "refused pending review",
+    "automatic_home_migration": false,
+    "automatic_pool_deployment": false,
+    "ntfs_access_policy": "root FUSE mount; no automatic allow_other or UID/ACL assignment",
+    "ext4_access_policy": "existing POSIX ownership and permissions preserved",
+    "unrelated_fstab_edits": "Conflicting changes are refused; recovery removes only its unchanged owned block when exact restoration is unavailable."
+  },
+  "reports": [
+    "status.json",
+    "status.txt",
+    "devices.json",
+    "devices.txt",
+    "mount_verification.json",
+    "windows_evidence.json",
+    "users_summary.json",
+    "top_files.csv",
+    "summary.txt",
+    "health.json",
+    "metrics.json",
+    "kernel_messages.txt",
+    "decision_matrix.json",
+    "run.log",
+    "mount.log",
+    "README.txt",
+    "raw/"
+  ],
+  "validation_boundaries": {
+    "in_file_tests": "standard-library fixtures and pseudo-terminals; consult current test output",
+    "real_hardware_mounts": "not executed in this development environment",
+    "docker_integration": "See versioned observed-results files for executed CI evidence.",
+    "npm_registry_publication": "See distribution.registry_published and the exact registry version."
+  },
+  "limitations": [
+    "Read-only acquisition does not control unrelated privileged writers or device firmware.",
+    "Recovery suppression can expose an inconsistent filesystem view.",
+    "Windows artifacts and base-hive fields do not establish bootability or transactional freshness.",
+    "Cloud-only file contents, alternate streams, and skipped link targets are not acquired.",
+    "Allocated path totals can double-count shared storage.",
+    "Hash sampling is not a complete surface or file-integrity scan.",
+    "No automatic writable or executable Linux-home deployment.",
+    "A pooled file must fit one suitable branch; no guaranteed ENOSPC elimination.",
+    "SIGKILL and power loss bypass graceful cleanup."
+  ],
+  "safe_by_default": true,
+  "environment_defaults": {
+    "HOLD_MOUNT": "0",
+    "DEBUG": "0",
+    "TARGET": "",
+    "TOP_N": "20",
+    "HASH_COUNT": "50"
+  },
+  "lifecycle": {
+    "signals": [
+      "SIGINT",
+      "SIGTERM",
+      "SIGHUP"
+    ],
+    "live_events": [
+      "STARTING",
+      "WHAT IT'S DOING",
+      "JUST DID",
+      "ABOUT TO DO",
+      "ENDING"
+    ],
+    "log_stream": "stderr",
+    "terminal_controls_escaped": true,
+    "tty_modes_modified": false
+  },
+  "configuration": {
+    "layers": [
+      "config/defaults.json",
+      "config/brand.json"
+    ],
+    "identity_key": "brand.name",
+    "runtime_loading": "installation-relative; immediate on next launch",
+    "static_sync": "python3 tools/project.py sync",
+    "live_sync": "python3 tools/project.py watch",
+    "ci_drift_check": "python3 tools/project.py check",
+    "storage_identity_separate": true
+  },
+  "distribution": {
+    "registry": "{{npm_registry}}",
+    "registry_published": {{registry_published|json}},
+    "publication_bound_to_exact_coordinate": true,
+    "install_managers": [
+      "npm",
+      "pnpm",
+      "bun"
+    ],
+    "one_off_runners": [
+      "npx",
+      "pnpm dlx",
+      "yarn dlx",
+      "bunx"
+    ],
+    "yarn_prefer_unplugged": true,
+    "install_hooks": false
+  }
+}

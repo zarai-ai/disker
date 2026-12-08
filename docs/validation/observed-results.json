@@ -1,357 +1,326 @@
 {
   "schema_version": 1,
-  "canonical_sha256": "bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1",
-  "source_self_test": {
-    "schema_version": 1,
-    "version": "1.0.0",
-    "section": "all",
-    "tests": 124,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "successful": true,
-    "elapsed_seconds": 9.880725,
-    "real_block_device_operations": false,
-    "ordinary_fixture_files_written": true,
-    "real_mount_integration_tested": false,
-    "test_location": "in-file",
-    "runtime": "3.12.16"
-  },
+  "candidate_version": "1.1.0",
+  "status": "local_validation_passed",
+  "runtime_source": "src/tool.py",
+  "canonical_sha256": "2fd6a57842d26317c568e1f73536ef8c4ec649c1fd9e998ea553867a4f6f401d",
   "installed_self_test": {
-    "schema_version": 1,
-    "version": "1.0.0",
-    "section": "all",
-    "tests": 124,
-    "failures": 0,
+    "elapsed_seconds": 11.354855,
     "errors": 0,
+    "failures": 0,
+    "ordinary_fixture_files_written": true,
+    "real_block_device_operations": false,
+    "real_mount_integration_tested": false,
+    "runtime": "3.13.5",
+    "schema_version": 1,
+    "section": "all",
     "skipped": 0,
     "successful": true,
-    "elapsed_seconds": 9.540979,
-    "real_block_device_operations": false,
-    "ordinary_fixture_files_written": true,
-    "real_mount_integration_tested": false,
     "test_location": "in-file",
-    "runtime": "3.13.5"
+    "tests": 137,
+    "version": "1.1.0"
+  },
+  "project_self_test": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "successful": true,
+    "test_location": "in-file"
+  },
+  "package_checker_self_test": {
+    "successful": true,
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "details": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.305s\n\nOK\n"
   },
   "node_version": "v24.22.3",
-  "npm_version": "11.19.1",
-  "package_checks": [
-    "npm pack",
-    "archive runtime byte identity",
-    "isolated offline installation",
-    "installed in-file tests",
-    "offline npx help",
-    "exit-code propagation"
-  ],
-  "static_checks": [
+  "local_static_checks": {
+    "black": "passed",
+    "flake8": "passed",
+    "shellcheck": "passed",
+    "node_syntax": "passed",
+    "python38_grammar": "passed",
+    "svg_xml": "passed",
+    "original_archive_bytes": "unchanged",
+    "generated_identity_drift": "clean"
+  },
+  "package_managers": [
     {
-      "command": [
-        "python3",
-        "-m",
-        "black",
-        "--check",
-        "src/disker.py"
-      ],
-      "exit_code": 0
+      "manager": "npm",
+      "manager_version": "11.19.1",
+      "package": "volstow",
+      "version": "1.1.0",
+      "status": "passed",
+      "capabilities": {
+        "in_file_tests": "passed",
+        "installed_runtime": "passed",
+        "one_off_runner": "passed",
+        "registry_runner": "not_tested",
+        "repeat_install": "passed"
+      },
+      "installed": {
+        "files_sha256": {
+          "bin/cli.cjs": "56adb4a0f527a06dca40128d36a071b28bb63351d4e1b20403d3f7d78010de15",
+          "bin/tool": "ef2a71ed77a0234ef944382d2dd0569cc58a36b3ddcbd590f62c324f7d4e4ac4",
+          "config/brand.json": "f072521b0b0e42705c251737900049eb6d97aaff7784e469e1d416ac7e0c1634",
+          "config/defaults.json": "f1df4ce48d5768af297e7f1ddea7c066baecb46661e95df027f28243a20bcffc",
+          "src/tool.py": "2fd6a57842d26317c568e1f73536ef8c4ec649c1fd9e998ea553867a4f6f401d"
+        },
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "version_output": "volstow 1.1.0"
+      },
+      "in_file_tests": {
+        "elapsed_seconds": 11.354855,
+        "errors": 0,
+        "failures": 0,
+        "ordinary_fixture_files_written": true,
+        "real_block_device_operations": false,
+        "real_mount_integration_tested": false,
+        "runtime": "3.13.5",
+        "schema_version": 1,
+        "section": "all",
+        "skipped": 0,
+        "successful": true,
+        "test_location": "in-file",
+        "tests": 137,
+        "version": "1.1.0"
+      },
+      "one_off_runner": {
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "in_file_tests": {
+          "elapsed_seconds": 1.056405,
+          "errors": 0,
+          "failures": 0,
+          "ordinary_fixture_files_written": true,
+          "real_block_device_operations": false,
+          "real_mount_integration_tested": false,
+          "runtime": "3.13.5",
+          "schema_version": 1,
+          "section": "S1",
+          "skipped": 0,
+          "successful": true,
+          "test_location": "in-file",
+          "tests": 24,
+          "version": "1.1.0"
+        },
+        "validation": "CLI output and in-process configuration tests",
+        "version_output": "volstow 1.1.0"
+      },
+      "limits": [
+        "Local archive transports do not verify public registry availability or name resolution."
+      ]
     },
     {
-      "command": [
-        "python3",
-        "-m",
-        "flake8",
-        "src/disker.py"
-      ],
-      "exit_code": 0
+      "manager": "pnpm",
+      "manager_version": "12.26.0",
+      "package": "volstow",
+      "version": "1.1.0",
+      "status": "passed",
+      "capabilities": {
+        "in_file_tests": "passed",
+        "installed_runtime": "passed",
+        "one_off_runner": "passed",
+        "registry_runner": "not_tested",
+        "repeat_install": "passed"
+      },
+      "installed": {
+        "files_sha256": {
+          "bin/cli.cjs": "56adb4a0f527a06dca40128d36a071b28bb63351d4e1b20403d3f7d78010de15",
+          "bin/tool": "ef2a71ed77a0234ef944382d2dd0569cc58a36b3ddcbd590f62c324f7d4e4ac4",
+          "config/brand.json": "f072521b0b0e42705c251737900049eb6d97aaff7784e469e1d416ac7e0c1634",
+          "config/defaults.json": "f1df4ce48d5768af297e7f1ddea7c066baecb46661e95df027f28243a20bcffc",
+          "src/tool.py": "2fd6a57842d26317c568e1f73536ef8c4ec649c1fd9e998ea553867a4f6f401d"
+        },
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "version_output": "volstow 1.1.0"
+      },
+      "in_file_tests": {
+        "elapsed_seconds": 1.127866,
+        "errors": 0,
+        "failures": 0,
+        "ordinary_fixture_files_written": true,
+        "real_block_device_operations": false,
+        "real_mount_integration_tested": false,
+        "runtime": "3.13.5",
+        "schema_version": 1,
+        "section": "S1",
+        "skipped": 0,
+        "successful": true,
+        "test_location": "in-file",
+        "tests": 24,
+        "version": "1.1.0"
+      },
+      "one_off_runner": {
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "in_file_tests": {
+          "elapsed_seconds": 1.15033,
+          "errors": 0,
+          "failures": 0,
+          "ordinary_fixture_files_written": true,
+          "real_block_device_operations": false,
+          "real_mount_integration_tested": false,
+          "runtime": "3.13.5",
+          "schema_version": 1,
+          "section": "S1",
+          "skipped": 0,
+          "successful": true,
+          "test_location": "in-file",
+          "tests": 24,
+          "version": "1.1.0"
+        },
+        "validation": "CLI output and in-process configuration tests",
+        "version_output": "volstow 1.1.0"
+      },
+      "limits": [
+        "Local archive transports do not verify public registry availability or name resolution."
+      ]
     },
     {
-      "command": [
-        "shellcheck",
-        "--shell=sh",
-        "bin/tool",
-        "src/inspect-drive.sh"
-      ],
-      "exit_code": 0
+      "manager": "yarn",
+      "manager_version": "4.19.0",
+      "package": "volstow",
+      "version": "1.1.0",
+      "status": "passed",
+      "capabilities": {
+        "in_file_tests": "passed",
+        "installed_runtime": "passed",
+        "one_off_runner": "passed",
+        "registry_runner": "not_tested",
+        "repeat_install": "passed"
+      },
+      "installed": {
+        "files_sha256": {
+          "bin/cli.cjs": "56adb4a0f527a06dca40128d36a071b28bb63351d4e1b20403d3f7d78010de15",
+          "bin/tool": "ef2a71ed77a0234ef944382d2dd0569cc58a36b3ddcbd590f62c324f7d4e4ac4",
+          "config/brand.json": "f072521b0b0e42705c251737900049eb6d97aaff7784e469e1d416ac7e0c1634",
+          "config/defaults.json": "f1df4ce48d5768af297e7f1ddea7c066baecb46661e95df027f28243a20bcffc",
+          "src/tool.py": "2fd6a57842d26317c568e1f73536ef8c4ec649c1fd9e998ea553867a4f6f401d"
+        },
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "version_output": "volstow 1.1.0"
+      },
+      "in_file_tests": {
+        "elapsed_seconds": 1.05544,
+        "errors": 0,
+        "failures": 0,
+        "ordinary_fixture_files_written": true,
+        "real_block_device_operations": false,
+        "real_mount_integration_tested": false,
+        "runtime": "3.13.5",
+        "schema_version": 1,
+        "section": "S1",
+        "skipped": 0,
+        "successful": true,
+        "test_location": "in-file",
+        "tests": 24,
+        "version": "1.1.0"
+      },
+      "one_off_runner": {
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "in_file_tests": {
+          "elapsed_seconds": 1.083858,
+          "errors": 0,
+          "failures": 0,
+          "ordinary_fixture_files_written": true,
+          "real_block_device_operations": false,
+          "real_mount_integration_tested": false,
+          "runtime": "3.13.5",
+          "schema_version": 1,
+          "section": "S1",
+          "skipped": 0,
+          "successful": true,
+          "test_location": "in-file",
+          "tests": 24,
+          "version": "1.1.0"
+        },
+        "validation": "CLI output and in-process configuration tests",
+        "version_output": "volstow 1.1.0"
+      },
+      "limits": [
+        "Local archive transports do not verify public registry availability or name resolution."
+      ]
     },
     {
-      "command": [
-        "node",
-        "--check",
-        "bin/disker.cjs"
-      ],
-      "exit_code": 0
+      "manager": "bun",
+      "manager_version": "1.4.5",
+      "package": "volstow",
+      "version": "1.1.0",
+      "status": "passed",
+      "capabilities": {
+        "in_file_tests": "passed",
+        "installed_runtime": "passed",
+        "one_off_runner": "passed",
+        "registry_runner": "not_tested",
+        "repeat_install": "passed"
+      },
+      "installed": {
+        "files_sha256": {
+          "bin/cli.cjs": "56adb4a0f527a06dca40128d36a071b28bb63351d4e1b20403d3f7d78010de15",
+          "bin/tool": "ef2a71ed77a0234ef944382d2dd0569cc58a36b3ddcbd590f62c324f7d4e4ac4",
+          "config/brand.json": "f072521b0b0e42705c251737900049eb6d97aaff7784e469e1d416ac7e0c1634",
+          "config/defaults.json": "f1df4ce48d5768af297e7f1ddea7c066baecb46661e95df027f28243a20bcffc",
+          "src/tool.py": "2fd6a57842d26317c568e1f73536ef8c4ec649c1fd9e998ea553867a4f6f401d"
+        },
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "version_output": "volstow 1.1.0"
+      },
+      "in_file_tests": {
+        "elapsed_seconds": 1.094371,
+        "errors": 0,
+        "failures": 0,
+        "ordinary_fixture_files_written": true,
+        "real_block_device_operations": false,
+        "real_mount_integration_tested": false,
+        "runtime": "3.13.5",
+        "schema_version": 1,
+        "section": "S1",
+        "skipped": 0,
+        "successful": true,
+        "test_location": "in-file",
+        "tests": 24,
+        "version": "1.1.0"
+      },
+      "one_off_runner": {
+        "help_sha256": "024570e4744918a0ce30300aef89ff08226654886fac03833289a0c1b4d31ffc",
+        "in_file_tests": {
+          "elapsed_seconds": 1.140786,
+          "errors": 0,
+          "failures": 0,
+          "ordinary_fixture_files_written": true,
+          "real_block_device_operations": false,
+          "real_mount_integration_tested": false,
+          "runtime": "3.13.5",
+          "schema_version": 1,
+          "section": "S1",
+          "skipped": 0,
+          "successful": true,
+          "test_location": "in-file",
+          "tests": 24,
+          "version": "1.1.0"
+        },
+        "validation": "CLI output and in-process configuration tests",
+        "version_output": "volstow 1.1.0"
+      },
+      "limits": [
+        "Local archive transports do not verify public registry availability or name resolution."
+      ]
     }
   ],
-  "python38_syntax": true,
-  "archive_sha256": "99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10",
+  "npm_registry_published": false,
+  "historical_release": "v1.0.0-results.json",
   "not_executed": [
+    "public registry installation of this candidate",
     "physical SSD acquisition",
     "real filesystem mount",
     "real /etc/fstab transaction",
     "cold boot"
   ],
-  "publication": "github_v1.0.0_release_published_and_public_installation_verified",
-  "remote_ci": {
-    "repository": "https://github.com/zarai-ai/disker",
-    "run_id": 47204136425,
-    "run_url": "https://github.com/zarai-ai/disker/actions/runs/47204136425",
-    "commit": "aa47483f1823d9aae2ded700200f6c39eeead9c3",
-    "conclusion": "success",
-    "runner_os": "Ubuntu 22.04.5",
-    "evidence": "GitHub Actions job summaries and decoded job logs",
-    "terminal_suite_also_included_in_full_suite": true,
-    "jobs": [
-      {
-        "job_id": 144603530955,
-        "name": "In-file tests / Python 3.8",
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530955",
-        "conclusion": "success",
-        "full_suite": {
-          "schema_version": 1,
-          "version": "1.0.0",
-          "section": "all",
-          "tests": 124,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0,
-          "successful": true,
-          "elapsed_seconds": 9.563095,
-          "real_block_device_operations": false,
-          "ordinary_fixture_files_written": true,
-          "real_mount_integration_tested": false,
-          "test_location": "in-file",
-          "runtime": "3.8.18"
-        },
-        "terminal_suite": {
-          "schema_version": 1,
-          "version": "1.0.0",
-          "section": "terminal",
-          "tests": 7,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0,
-          "successful": true,
-          "elapsed_seconds": 5.597053,
-          "real_block_device_operations": false,
-          "ordinary_fixture_files_written": true,
-          "real_mount_integration_tested": false,
-          "test_location": "in-file",
-          "runtime": "3.8.18"
-        }
-      },
-      {
-        "job_id": 144603530877,
-        "name": "In-file tests / Python 3.12",
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530877",
-        "conclusion": "success",
-        "full_suite": {
-          "schema_version": 1,
-          "version": "1.0.0",
-          "section": "all",
-          "tests": 124,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0,
-          "successful": true,
-          "elapsed_seconds": 10.613034,
-          "real_block_device_operations": false,
-          "ordinary_fixture_files_written": true,
-          "real_mount_integration_tested": false,
-          "test_location": "in-file",
-          "runtime": "3.12.16"
-        },
-        "terminal_suite": {
-          "schema_version": 1,
-          "version": "1.0.0",
-          "section": "terminal",
-          "tests": 7,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0,
-          "successful": true,
-          "elapsed_seconds": 5.852041,
-          "real_block_device_operations": false,
-          "ordinary_fixture_files_written": true,
-          "real_mount_integration_tested": false,
-          "test_location": "in-file",
-          "runtime": "3.12.16"
-        }
-      },
-      {
-        "job_id": 144603531137,
-        "name": "Unprivileged container fixtures",
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531137",
-        "conclusion": "success",
-        "full_suite": {
-          "schema_version": 1,
-          "version": "1.0.0",
-          "section": "all",
-          "tests": 124,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0,
-          "successful": true,
-          "elapsed_seconds": 12.804483,
-          "real_block_device_operations": false,
-          "ordinary_fixture_files_written": true,
-          "real_mount_integration_tested": false,
-          "test_location": "in-file",
-          "runtime": "3.12.16"
-        },
-        "terminal_suite": {
-          "schema_version": 1,
-          "version": "1.0.0",
-          "section": "terminal",
-          "tests": 7,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0,
-          "successful": true,
-          "elapsed_seconds": 8.570195,
-          "real_block_device_operations": false,
-          "ordinary_fixture_files_written": true,
-          "real_mount_integration_tested": false,
-          "test_location": "in-file",
-          "runtime": "3.12.16"
-        },
-        "container_constraints": {
-          "unprivileged": true,
-          "host_device_passthrough": false,
-          "network": "none",
-          "capabilities": "all dropped",
-          "no_new_privileges": true,
-          "read_only_root": true,
-          "writable_fixture_storage": "temporary tmpfs"
-        }
-      },
-      {
-        "job_id": 144603531013,
-        "name": "Lint and local npm package",
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531013",
-        "conclusion": "success",
-        "node_version": "v22.23.5",
-        "npm_version": "10.9.9",
-        "passed_checks": [
-          "Black formatting",
-          "flake8",
-          "ShellCheck active POSIX launchers",
-          "Node launcher syntax",
-          "npm pack with installation scripts disabled",
-          "isolated offline npx execution",
-          "isolated offline package installation"
-        ]
-      }
-    ]
+  "tested_archive": {
+    "name": "volstow-1.1.0.tgz",
+    "sha256": "0a3144a88d2d0353c05c82d62721fa4f62a31eef5297f06d2752cd18b1119dc4",
+    "bytes": 94999,
+    "role": "local packed candidate tested before the verification report was updated"
   },
-  "archive_role": "published GitHub v1.0.0 release archive",
-  "npm_registry_published": false,
-  "archive_bytes": 80711,
-  "public_release": {
-    "tag": "v1.0.0",
-    "release_url": "https://github.com/zarai-ai/disker/releases/tag/v1.0.0",
-    "commit": "d1e8dc58bc058e84e93b36262cbc51384d1dcf9c",
-    "archive_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz",
-    "checksum_asset": "SHA256SUMS.txt",
-    "checksum_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/SHA256SUMS.txt",
-    "download_verification": {
-      "release_url": "https://github.com/zarai-ai/disker/releases/tag/v1.0.0",
-      "commit": "d1e8dc58bc058e84e93b36262cbc51384d1dcf9c",
-      "archive_sha256": "99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10",
-      "archive_bytes": 80711,
-      "canonical_sha256": "bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1",
-      "executable_modes_verified": true,
-      "checksum_verified": true,
-      "dependencies": 0,
-      "install_hooks": 0
-    },
-    "installation_verification": {
-      "schema_version": 1,
-      "remote_archive_url": "https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz",
-      "fresh_cache": true,
-      "ordinary_user_package_execution": true,
-      "node_version": "v24.22.3",
-      "npm_version": "11.19.1",
-      "checks": [
-        {
-          "check": "public-npx-help",
-          "exit_code": 0,
-          "expected_exit_code": 0,
-          "elapsed_seconds": 13.194,
-          "passed": true
-        },
-        {
-          "check": "public-npm-install",
-          "exit_code": 0,
-          "expected_exit_code": 0,
-          "elapsed_seconds": 3.982,
-          "passed": true
-        },
-        {
-          "check": "installed-version",
-          "exit_code": 0,
-          "expected_exit_code": 0,
-          "elapsed_seconds": 0.237,
-          "passed": true
-        },
-        {
-          "check": "installed-self-test",
-          "exit_code": 0,
-          "expected_exit_code": 0,
-          "elapsed_seconds": 9.852,
-          "passed": true
-        },
-        {
-          "check": "literal-argument-rejection",
-          "exit_code": 13,
-          "expected_exit_code": 13,
-          "elapsed_seconds": 0.145,
-          "passed": true
-        }
-      ],
-      "installed_self_test": {
-        "schema_version": 1,
-        "version": "1.0.0",
-        "section": "all",
-        "tests": 124,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0,
-        "successful": true,
-        "elapsed_seconds": 9.512655,
-        "real_block_device_operations": false,
-        "ordinary_fixture_files_written": true,
-        "real_mount_integration_tested": false,
-        "test_location": "in-file",
-        "runtime": "3.13.5"
-      }
-    },
-    "workflows": [
-      {
-        "role": "release publication",
-        "run_id": 47206328334,
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47206328334",
-        "conclusion": "success",
-        "all_steps_succeeded": true
-      },
-      {
-        "role": "release tag CI",
-        "run_id": 47206326525,
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47206326525",
-        "conclusion": "success",
-        "successful_jobs": 4
-      },
-      {
-        "role": "main candidate CI",
-        "run_id": 47206119995,
-        "url": "https://github.com/zarai-ai/disker/actions/runs/47206119995",
-        "conclusion": "success",
-        "successful_jobs": 4
-      }
-    ]
-  },
-  "preserved_original": {
-    "path": "archive/inspect-drive.original.sh",
-    "sha256": "a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203",
-    "bytes": 43453,
-    "role": "original supplied script; preserved before redesign"
-  }
+  "ci_evidence": "CI results are recorded by GitHub Actions for each commit; this file records local measurements."
 }

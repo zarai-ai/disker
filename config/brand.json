@@ -1,0 +1,17 @@
+{
+  "name": "Volstow",
+  "publisher": "zarai-ai",
+  "tagline": "Know what’s on that drive. Keep it within reach.",
+  "maker": {
+    "tagline": "Building a better tomorrow, today.",
+    "signature": "An ‘Anti-Intelligence’ Production",
+    "motto": "Quantum supremacy will be OURS!",
+    "credit": "EchoAI Labs"
+  },
+  "theme": {
+    "background": "#0d1117",
+    "foreground": "#f1f0eb",
+    "muted": "#aeb5be",
+    "accent": "#ff747b"
+  }
+}

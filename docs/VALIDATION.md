@@ -1,117 +1,37 @@
+<!-- Generated from templates/docs/VALIDATION.md.in; edit the template or config. -->
 # Verification record
 
-This file separates observed results from configured gates. No private drive
-report is part of this repository.
+This page distinguishes current candidate checks from historical release evidence. No private drive report is committed.
 
-## Published v1.0.0 release
+## Current candidate: Volstow 1.1.0
 
-[Disker v1.0.0](https://github.com/zarai-ai/disker/releases/tag/v1.0.0) is published
-from commit
-[`d1e8dc58bc058e84e93b36262cbc51384d1dcf9c`](https://github.com/zarai-ai/disker/commit/d1e8dc58bc058e84e93b36262cbc51384d1dcf9c).
-The [release workflow](https://github.com/zarai-ai/disker/actions/runs/47206328334)
-passed every step, including version agreement, canonical self-tests, package
-creation, packed `npx` execution and attachment of the archive and checksum.
-The [release-tag CI](https://github.com/zarai-ai/disker/actions/runs/47206326525)
-and [main-candidate CI](https://github.com/zarai-ai/disker/actions/runs/47206119995)
-also passed all four jobs.
+Run the exact current checks:
 
-The published
-[disker-inspect-1.0.0.tgz](https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz)
-was downloaded and verified against
-[SHA256SUMS.txt](https://github.com/zarai-ai/disker/releases/download/v1.0.0/SHA256SUMS.txt).
-The archive is **80,711 bytes**, with SHA-256:
-
-```text
-99eadcbd958799845d5ae4b65aff405afa89c0715b23a0a404b6de9af6a77c10
+```sh
+python3 tools/project.py check
+python3 tools/project.py self-test
+./bin/tool self-test --json
+python3 tools/package_check.py self-test
 ```
 
-The downloaded archive preserves the canonical runtime hash and executable modes,
-with zero package dependencies and zero installation hooks. A fresh-cache check
-using the public archive URL passed all five operations: ordinary-user `npx` help,
-an isolated-prefix global installation, the installed version command, the
-installed self-test suite and invalid-argument exit-code propagation. The suite
-passed **124 tests**, with zero failures, errors or skips, under CPython 3.13.5
-in 9.512655 seconds; invalid usage returned the expected exit code **13**. These
-public installation checks used Node.js 24.22.3 and npm 11.19.1.
+The runtime suite includes the existing filesystem, persistence, and terminal fixtures plus configuration and rename regressions. The project suite changes only the public name in a temporary checkout and checks runtime output, package identity, documentation, artwork, archive preservation, and a second synchronization that writes nothing.
 
-The release download and installation records are retained in
-[Observed results](validation/observed-results.json), without transient local
-run-directory paths. The package is distributed through GitHub Releases; no npm
-registry package has been published.
+Package-manager verification installs the same packed release twice, then compares the actual installed Python runtime, launchers and configuration. It checks help, version, launcher discovery and the in-file tests. npm runs the complete runtime suite; the other managers run S1. Yarn uses its default PnP layout, with the package explicitly unpacked for Python.
 
-## Observed in public CI
+Local archive installation and public registry resolution are different checks. `tools/package_check.py --published` exercises the exact registry version in fresh temporary cache/prefix directories. A local archive test does not prove that a registry publication exists. Current observed results are recorded in [candidate results](validation/observed-results.json).
 
-[GitHub Actions run 47204136425](https://github.com/zarai-ai/disker/actions/runs/47204136425)
-passed all four jobs for commit
-[`aa47483f1823d9aae2ded700200f6c39eeead9c3`](https://github.com/zarai-ai/disker/commit/aa47483f1823d9aae2ded700200f6c39eeead9c3).
-The jobs ran on Ubuntu 22.04.5 runners. The Python 3.8 and Docker results below
-come from executed tests, in addition to the local checks recorded later.
+## Continuous checks
 
-| Public job | Observed result |
-| --- | --- |
-| [Python 3.8.18](https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530955) | Full suite: **124 passed** in 9.563095 s. Separate terminal suite: **7 passed** in 5.597053 s. |
-| [Python 3.12.16](https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603530877) | Full suite: **124 passed** in 10.613034 s. Separate terminal suite: **7 passed** in 5.852041 s. |
-| [Unprivileged Docker fixtures, Python 3.12.16](https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531137) | Full suite: **124 passed** in 12.804483 s. Separate terminal suite: **7 passed** in 8.570195 s. |
-| [Lint and package, Node.js 22.23.5 / npm 10.9.9](https://github.com/zarai-ai/disker/actions/runs/47204136425/job/144603531013) | Black, flake8, ShellCheck, Node syntax, package creation, isolated offline `npx` execution and isolated offline package installation passed. |
+CI verifies generated-file agreement before running a generator, executes in-file suites on Python 3.8 and 3.12, lints Python and launchers, tests npm/pnpm/Yarn/Bun installation, and runs the containerized terminal fixtures. The container has no host-device passthrough or network access.
 
-Every listed suite finished with **zero failures, errors or skips**. The seven
-terminal cases are also included in the full suite; the separate run is a repeat
-of those cases. These durations describe fixture execution, not disk performance.
-The Docker harness ran without network access or host-device passthrough, with
-all capabilities dropped, no new privileges, a read-only container filesystem
-and a writable temporary fixture directory.
+The checked-in workflow describes the gates; its execution status is available in [GitHub Actions](https://github.com/zarai-ai/volstow/actions/workflows/ci.yml). Only recorded successful runs establish that a particular candidate passed them.
 
-## Observed locally
+## Historical release
 
-| Check | Result |
-| --- | --- |
-| Canonical in-file suite | **124 passed**, zero failures, errors or skips |
-| Interpreter for the recorded suite | CPython 3.12.16 |
-| Suite duration on this runner | 9.881 seconds; not a disk benchmark |
-| Terminal lifecycle | PTY parent survival, safe source refusal and caller-state preservation under Bash, dash and sh |
-| Signals | Owned child reaping, allocation-boundary ownership and cleanup cases |
-| Persistence | 66 fixture tests, including current UUID identity, overlaps, recovery and rollback |
-| Formatting | Black 24.8.0 check passed |
-| Python lint | flake8 7.1.1 passed using the committed config |
-| Shell lint | ShellCheck 0.10.0 passed on active POSIX launchers |
-| Node syntax | `node --check bin/disker.cjs` passed |
-| Compatibility syntax | CPython 3.8 grammar accepted locally; actual 3.8.18 execution is recorded above |
-| Archive provenance | Original bytes match `archive/PROVENANCE.json` |
+[v1.0.0 verification](validation/v1.0.0.md) and its [machine-readable results](validation/v1.0.0-results.json) retain the actual earlier package names, commit IDs, commands, URLs and checksums. They are historical evidence and are deliberately not rebranded.
 
-The tested canonical source SHA-256 is:
+The archived original remains at `archive/inspect-drive.original.sh`, with SHA-256 `a82cadfb41f74cc7dae30246af4d3e1b90bf744a16026ef5f2a681640a4d1203`.
 
-```text
-bcae2689c76dedf72a9515d18dd527e1884ee15790880e866fb8d32c2ba124a1
-```
+## Integration boundary
 
-The in-file cases use ordinary temporary files, mocked device/mount boundaries,
-and disposable child PTYs. Bash and dash are distinct tested shells; `sh` is the
-installed dash alias. Tests do not modify a real block device or mount filesystem
-images. The streaming traversal regression also failed against the original eager
-walk, demonstrating that it detects enumeration before entry inspection.
-
-## Integration coverage still outstanding
-
-Neither the local checks nor the public CI run exercised physical SSD acquisition,
-a real filesystem mount, a real `/etc/fstab` transaction or a cold boot. Persistence
-and mount lifecycle coverage use synthetic fixtures. The user's original
-GUI-terminal incident remains unattributed beyond the documented reproducible
-shell-exit mechanisms.
-
-## Earlier local package verification
-
-The packed canonical source was byte-identical to the source identified above.
-With Node.js 24.22.3 and npm 11.19.1, all six package checks passed: archive
-creation, fresh-cache offline `npx --help`, literal-argument rejection, an
-isolated-prefix offline install, the installed in-file suite, and propagation
-of exit code 13 for invalid usage. The installed suite passed all **124 tests**
-under `/usr/bin/python3` 3.13.5 with zero failures, errors or skips.
-
-The `preserved_original` record in [Observed results](validation/observed-results.json)
-identifies the archived input script. The top-level archive checksum and
-`public_release` record identify the published v1.0.0 npm artifact. These are
-different files. The JSON retains both package observations and public CI evidence.
-
-The [GitHub repository](https://github.com/zarai-ai/disker) and v1.0.0 release are
-public. Local, CI and public-release package execution and installation are
-verified; the outstanding hardware integration coverage remains listed above.
+Fixture and PTY tests do not establish physical SSD acquisition, a real filesystem mount, a real `/etc/fstab` transaction, or cold-boot behavior. Those require the disposable hardware/VM checks listed in [remaining work](../TODOs.md). The original GUI-terminal incident remains unattributed beyond the reproduced shell-exit mechanisms documented in [Forensics](FORENSICS.md).
