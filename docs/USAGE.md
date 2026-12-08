@@ -1,23 +1,59 @@
+<!-- Generated from templates/docs/USAGE.md.in; edit the template or config. -->
 # Usage
+
+## Installation
+
+> The registry release is being prepared. The registry commands below
+> are the intended installation interface and are not published yet.
+
+Run on Linux with Python 3.8+ and, for npm-family launchers, Node.js 22+.
+
+```sh
+npm install -g volstow
+volstow --help
+```
+
+| Package manager | Install for continued use | Run once |
+| --- | --- | --- |
+| npm | `npm install -g volstow` | `npx volstow --help` |
+| pnpm | `pnpm add -g volstow` | `pnpm dlx volstow --help` |
+| Bun | `bun add -g volstow` | `bunx volstow --help` |
+| Yarn Modern | `yarn add volstow`, then `yarn exec volstow --help` | `yarn dlx volstow --help` |
+
+Yarn Modern installs dependencies into a project; it does not use the old `yarn global` interface. Use its project-local command for continued use. The package carries the physical Python files needed by Yarn's Plug'n'Play mode.
+
+Install as your ordinary user. If your global prefix is not writable, use your package manager's user-level setup or a Node version manager. Keep package installation and one-off runners unprivileged; elevate the direct launcher only for operations that require root.
+
+Repeating an unversioned installation resolves the registry's current release. To keep a particular release, use an exact version:
+
+```sh
+npm install -g volstow@1.1.0
+```
+
+### From a checkout
+
+The direct launcher needs no Node installation:
+
+```sh
+git clone https://github.com/zarai-ai/volstow.git
+cd volstow
+./bin/tool inventory
+```
+
+For local package verification, `npx --yes --package "$PWD" volstow --help` runs the checkout through npm. This tests the local package, not public registry availability.
 
 ## Quick start
 
-Run the versioned GitHub release with Node.js 22+ and Python 3.8+ on Linux:
+List drives, then inspect the filesystem you want to understand:
 
 ```sh
-npx --yes --package=https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz disker --help
+volstow inventory
+sudo "$(volstow --print-launcher)" inspect --target /dev/disk/by-uuid/YOUR_UUID
 ```
 
-Replace `--help` with `inventory` to list drives. For ongoing use, [install the archive](#install-the-npm-archive) to make `disker` available as a command.
+Replace `YOUR_UUID` with the intended volume's UUID from the inventory. In a checkout, use `./bin/tool` for inventory and `sudo ./bin/tool` for inspection. For a Yarn project dependency, locate the direct launcher with `sudo "$(yarn exec volstow --print-launcher)"`.
 
-From the checkout, list the drives and inspect the volume you want to understand:
-
-```sh
-./bin/tool inventory
-sudo ./bin/tool inspect --target /dev/disk/by-uuid/YOUR_UUID
-```
-
-Replace `YOUR_UUID` with the intended volume's UUID from the inventory. Add `--hash-count 0` for a faster first pass without hashing. Inspection prints `REPORT_DIR=…`; use that actual path to read its private report:
+Add `--hash-count 0` for a faster first pass without hashing. Inspection prints `REPORT_DIR=…`; use that actual path to read its private report:
 
 ```sh
 sudo cat /tmp/drive-inspect-ACTUAL/summary.txt
@@ -28,7 +64,7 @@ The summary shows saved-content totals and Windows evidence; status records comp
 
 ## Requirements
 
-Disker runs on Linux with `/usr/bin/python3` 3.8 or newer. The direct `bin/tool` launcher needs a POSIX shell; the optional npm command needs Node.js 22 or newer. The implementation uses the Python standard library.
+Volstow runs on Linux with `/usr/bin/python3` 3.8 or newer. The direct `bin/tool` launcher needs a POSIX shell; the optional npm command needs Node.js 22 or newer. The implementation uses the Python standard library.
 
 | Operation | System requirements |
 | --- | --- |
@@ -40,7 +76,7 @@ Disker runs on Linux with `/usr/bin/python3` 3.8 or newer. The direct `bin/tool`
 | Extra observations | Optional `disktype`, `strings`, `smartctl`; `dmesg` access may be restricted |
 | Persistence | Root, systemd, `/etc/fstab`, the selected filesystem driver, and the verification tools required by the command |
 
-Install missing system dependencies explicitly using your distribution's packages. Disker never installs packages during a run. The supplied npm archive contains no npm dependencies, build process, or installation hooks.
+Install missing system dependencies explicitly using your distribution's packages. Volstow never installs packages during a run. The package contains no runtime npm dependencies, build process, or installation hooks.
 
 ## Entry points
 
@@ -50,10 +86,10 @@ Install missing system dependencies explicitly using your distribution's package
 ./bin/tool inventory --json
 ```
 
-`src/inspect-drive.sh` is a compatibility launcher. Operational behavior and all self-tests are in `src/disker.py`. Direct invocation is equivalent:
+`src/inspect-drive.sh` is a compatibility launcher. Operational behavior and its in-file self-tests are in `src/tool.py`. Direct invocation is equivalent:
 
 ```sh
-/usr/bin/python3 -I src/disker.py inventory --json
+/usr/bin/python3 -I src/tool.py inventory --json
 ```
 
 No subcommand means `inventory`. Logs go to stderr, so inventory JSON can be redirected independently:
@@ -63,35 +99,6 @@ No subcommand means `inventory`. Logs go to stderr, so inventory JSON can be red
 ```
 
 Run launchers as commands in a terminal. They isolate their shell state and return an exit status to the calling shell.
-
-## Install the npm archive
-
-Install the [v1.0.0 GitHub Release](https://github.com/zarai-ai/disker/releases/tag/v1.0.0) archive as your ordinary user:
-
-```sh
-npm install --global https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz
-disker --help
-disker self-test --json
-```
-
-If your usual global prefix is not user-writable, use a Node version manager or an explicit user prefix:
-
-```sh
-npm install --global --prefix "$HOME/.local" https://github.com/zarai-ai/disker/releases/download/v1.0.0/disker-inspect-1.0.0.tgz
-"$HOME/.local/bin/disker" inventory
-```
-
-The release includes `SHA256SUMS.txt`. For a previously downloaded archive, use `npm install --global ./disker-inspect-1.0.0.tgz`.
-
-From the checkout, run the local package without a global installation:
-
-```sh
-npx --yes --package "$PWD" disker inventory --json
-```
-
-For another working directory, replace `"$PWD"` with the checkout's absolute path. Put npx options before `disker`. The equivalent npm form is `npm exec --package=/absolute/path/to/disker -- disker inventory`.
-
-These commands use the GitHub release archive or local directory. The npm registry package is not published; `npx disker` selects an unrelated registry package.
 
 ## Inventory and target selection
 
@@ -105,7 +112,7 @@ Inventory does not require root or create a report directory. Dry-run inventorie
 
 Without `--target`, inspection selects exactly one eligible leaf device sized between **2,700,000,000,000 and 3,600,000,000,000 bytes**. Use explicit `--target` for drives of any size or when more than one candidate exists. All targets receive the same identity and current-use checks.
 
-Use a verified `/dev/disk/by-uuid/…` path where possible. The UUID identifies a filesystem, not a hardware fingerprint; formatting or cloning can change or duplicate identifiers. Disker rechecks the actual device and signatures.
+Use a verified `/dev/disk/by-uuid/…` path where possible. The UUID identifies a filesystem, not a hardware fingerprint; formatting or cloning can change or duplicate identifiers. Volstow rechecks the actual device and signatures.
 
 ## Inspect
 
@@ -115,14 +122,13 @@ sudo ./bin/tool inspect --target /dev/disk/by-uuid/ACTUAL_UUID --hash-count 0
 sudo ./bin/tool inspect --target /dev/disk/by-uuid/ACTUAL_UUID --top 40 --hash-count 10 --verbose
 ```
 
-For the installed npm package, locate the package as the ordinary user, then elevate the direct launcher:
+The installed command can locate its own direct launcher, independently of the package manager's directory layout:
 
 ```sh
-disker_package_root="$(npm root --global)/disker-inspect"
-sudo "$disker_package_root/bin/tool" inspect --target /dev/disk/by-uuid/ACTUAL_UUID
+sudo "$(volstow --print-launcher)" inspect --target /dev/disk/by-uuid/ACTUAL_UUID
 ```
 
-If you used an explicit npm prefix, pass that same `--prefix` to `npm root --global`. Keep npm and npx unprivileged; elevate only the direct launcher.
+`--print-launcher` prints one absolute executable path on stdout; lifecycle logs stay on stderr. For a Yarn project dependency, substitute `yarn exec volstow --print-launcher` inside the command substitution. Use a continued installation for privileged work; one-off runner caches may be temporary.
 
 | Option | Meaning |
 | --- | --- |
@@ -167,12 +173,12 @@ With `--hold-mount`, use `mount_verification.json` to identify the retained moun
 
 Persistence currently supports **NTFS and ext4 on direct disk or partition devices only**, at a new `/mnt/disker-LABEL` target. The label is 1–32 lowercase letters, digits, or hyphens and starts with a letter or digit. It does not replace `/home`, pool filesystems, move data, or change the drive to writable use.
 
-Commands below run from the checkout. Replace the report path with the actual completed inspection report. Redirect outputs into your working directory; the unprivileged shell creates these files, and logs remain on stderr. Persistence commands consume the acquired reports without rewriting them.
+Commands below use the installed command to locate its direct launcher. From a checkout, replace `sudo "$(volstow --print-launcher)"` with `sudo ./bin/tool`. Replace the report path with the actual completed inspection report. Redirect outputs into your working directory; the unprivileged shell creates these files, and logs remain on stderr. Persistence commands consume the acquired reports without rewriting them.
 
 ### 1. Create and review the plan
 
 ```sh
-sudo ./bin/tool plan --report /tmp/drive-inspect-ACTUAL --label windows > plan.json
+sudo "$(volstow --print-launcher)" plan --report /tmp/drive-inspect-ACTUAL --label windows > plan.json
 cat plan.json
 ```
 
@@ -181,7 +187,7 @@ Review the filesystem UUID and type, recorded size, `/mnt/disker-windows` target
 ### 2. Reverify against the current machine
 
 ```sh
-sudo ./bin/tool verify --report /tmp/drive-inspect-ACTUAL --plan ./plan.json > verification.json
+sudo "$(volstow --print-launcher)" verify --report /tmp/drive-inspect-ACTUAL --plan ./plan.json > verification.json
 cat verification.json
 ```
 
@@ -192,9 +198,9 @@ Verification records the plan digest, current device identity, and `/etc/fstab` 
 Copy the complete SHA-256 from the plan you reviewed into `REVIEWED_PLAN_SHA256` below. This explicit digest keeps approval tied to that plan.
 
 ```sh
-sudo ./bin/tool apply --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --verification ./verification.json --confirm REVIEWED_PLAN_SHA256 --dry-run > apply-preview.json
+sudo "$(volstow --print-launcher)" apply --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --verification ./verification.json --confirm REVIEWED_PLAN_SHA256 --dry-run > apply-preview.json
 cat apply-preview.json
-sudo ./bin/tool apply --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --verification ./verification.json --confirm REVIEWED_PLAN_SHA256 > transaction-result.json
+sudo "$(volstow --print-launcher)" apply --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --verification ./verification.json --confirm REVIEWED_PLAN_SHA256 > transaction-result.json
 cat transaction-result.json
 ```
 
@@ -211,14 +217,16 @@ Repeating a successful apply is a no-op when its owned configuration and current
 ### 4. Roll back the owned configuration
 
 ```sh
-sudo ./bin/tool rollback --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --confirm REVIEWED_PLAN_SHA256 --dry-run > rollback-preview.json
+sudo "$(volstow --print-launcher)" rollback --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --confirm REVIEWED_PLAN_SHA256 --dry-run > rollback-preview.json
 cat rollback-preview.json
-sudo ./bin/tool rollback --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --confirm REVIEWED_PLAN_SHA256 > rollback-result.json
+sudo "$(volstow --print-launcher)" rollback --report /tmp/drive-inspect-ACTUAL --plan ./plan.json --confirm REVIEWED_PLAN_SHA256 > rollback-result.json
 ```
 
 Rollback is scoped to the plan's owned block and freshly verified source/target. After a reboot or remount, explicit reviewed rollback may accept a new mount ID only when the reviewed UUID, type, size, target, and read-only flags still match. Automatic failed-apply recovery uses the captured mount identity when available. Neither operation overwrites unrelated edits or deletes source data. Uncertain ownership, partial recovery, and external changes require review; preserve the result and transaction record rather than repeating commands blindly.
 
 If the source is genuinely absent and the target is inactive, reviewed rollback may remove the owned configuration. An ambiguous or unreadable signature is not treated as absence.
+
+Branding changes preserve the storage namespace `disker`. Existing targets, plan digests, ledger files, and owned fstab markers keep their meaning. See [configuration](CONFIGURATION.md) before changing technical storage settings.
 
 ## Windows and saved-file interpretation
 
@@ -237,15 +245,15 @@ Profiles under `Users`, `Windows.old/Users`, and `home`, plus selected non-OS ro
 npm test
 ```
 
-Sections are `all`, `S1` through `S7`, and `terminal`. All test logic lives inside `src/disker.py` and uses standard-library fixtures and pseudo-terminals. Tests do not establish real hardware-mount coverage.
+Sections are `all`, `S1` through `S7`, and `terminal`. Runtime test logic lives inside `src/tool.py` and uses standard-library fixtures and pseudo-terminals. Repository maintenance tools carry their own `self-test` commands; see [the test guide](../tests/README.md). Tests do not establish real hardware-mount coverage.
 
 | Exit | Meaning |
 | --- | --- |
 | 0 | Requested action completed within its stated scope |
 | 10 | No unique or valid selected target |
 | 11 | Mount or read-only verification failed |
-| 12 | Missing tool or unavailable/invalid parsing |
-| 13 | Invalid invocation, configuration, platform, or privilege |
+| 12 | Missing tool, unavailable/invalid parsing, or missing/invalid installed project configuration |
+| 13 | Invalid invocation, runtime settings, platform, or privilege |
 | 14 | Incomplete reads or another collection error |
 | 15 | Cleanup or transaction recovery incomplete |
 | 16 | Unsuitable/in-use target or observed source writes |
@@ -255,4 +263,4 @@ Sections are `all`, `S1` through `S7`, and `terminal`. All test logic lives insi
 | 129 / 130 / 143 | Hangup / interrupted / terminated |
 | 141 | Output consumer closed its pipe |
 
-The Node transport can additionally return 2 for an unsupported platform, 126 for a launch failure, or 127 for a missing interpreter. Always pair an exit code with its logs and structured result. SIGKILL, power loss, other privileged writers, and physical-device faults are outside graceful-cleanup guarantees.
+The Node transport also returns 12 for invalid package metadata. It can additionally return 2 for an unsupported platform, 126 for a launch failure, or 127 for a missing interpreter. Always pair an exit code with its logs and structured result. SIGKILL, power loss, other privileged writers, and physical-device faults are outside graceful-cleanup guarantees.

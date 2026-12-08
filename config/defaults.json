@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "version": "1.1.0",
+  "runtime": {
+    "python_minimum": "3.8",
+    "node_minimum": "22"
+  },
+  "storage": {
+    "namespace": "disker",
+    "report_prefix": "drive-inspect"
+  },
+  "distribution": {
+    "npm_scope": null,
+    "npm_registry": "https://registry.npmjs.org",
+    "published_release": null
+  }
+}

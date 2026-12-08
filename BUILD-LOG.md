@@ -39,3 +39,15 @@ contains the installable archive; npm registry publication is separate.
 Physical SSD acquisition, real filesystem mounts, real fstab transactions and
 cold boots remain outside the executed fixture coverage. No target filesystem
 repair, migration, writable mount or reboot was performed.
+
+## Configurable identity candidate — 2026-12-07
+
+- Restored the actual public main before editing; retained the prior release evidence under `docs/validation/v1.0.0*`.
+- Separated public identity in `config/brand.json` from technical/storage defaults in `config/defaults.json`; renamed canonical paths without duplicating the implementation.
+- Added deterministic static generation, live watching, CI drift detection, and in-file rename tests. Archives are excluded from generation.
+- Bound registry publication state to an exact package coordinate so a later rename or version bump cannot inherit the old publication claim.
+- Added package-manager-independent launcher discovery and Yarn PnP unpacking.
+- Tested repeated archive installation and one-off execution under npm, pnpm, Yarn and Bun. Fixed pnpm12 environment settings, Bun config argument parsing, and temporary-runner cleanup assumptions discovered by those tests.
+- Preserved the old storage namespace, original script and historical artwork. The current name is a working candidate pending the final naming decision; no registry publication is asserted.
+
+The current candidate results are in `docs/validation/observed-results.json`. Hosted rename and first npm publication remain external release steps.

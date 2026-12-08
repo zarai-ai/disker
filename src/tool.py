@@ -1,39 +1,41 @@
 #!/usr/bin/env python3
-# Disker — inspect an unfamiliar disk; keep reviewed mounts across reboots.
+# Volstow — inspect an unfamiliar disk; keep reviewed mounts across reboots.
 #
 # +------------------------+------------------------------------------------+
 # | Section                | Purpose                                        |
 # |------------------------|------------------------------------------------|
-# | S1 Runtime             | Plain logs, safe commands, clear errors        |
+# | S1 Runtime             | Plain logs, safe commands, resolved identity   |
 # | S2 Evidence            | Inventory devices and verify their identity    |
 # | S3 Read-only mount     | Acquire read-only; release owned resources     |
 # | S4 Windows             | Read Windows installation/version evidence     |
 # | S5 Saved content       | Find user files; hash selected whole files     |
 # | S6 Reports             | Write evidence and measured results            |
-# | S7 Reviewed actions    | Plan, verify, apply, rollback and self-test    |
+# | S7 Reviewed actions    | Plan, verify, apply, rollback and self-test     |
 # +------------------------+------------------------------------------------+
 #
-# Version: 1.0.0 | License: MIT | Author: Disker contributors
-# Runtime: Linux, CPython 3.8+; inspection requires standard util-linux tools.
-# Entry points: disker; bin/tool; src/inspect-drive.sh (compatibility launcher).
-# Default: inventory only. Inspection never edits fstab or repairs a filesystem.
-# Persistence: explicit plan -> verify -> apply; initial release mounts RO only.
-# Environment: HOLD_MOUNT=0 releases inspection mounts; 1 keeps a completed,
-# verified mount. DEBUG=0 suppresses command details; 1 enables verbose logs.
-# TARGET, TOP_N=20 and HASH_COUNT=50 retain the original inspection interface.
-# Safety: no terminal mode changes, parent signals, shell command evaluation,
-# telemetry, automatic installs, filesystem repairs, or source-file removal.
-# Scope: acquisition-path writes are blocked; independent root processes and
-# drive firmware are outside this tool's control. Reading may wake hardware.
-# Reports: private /tmp/drive-inspect-UTC_TIMESTAMP.RANDOM; no automatic upload.
-# Self-tests: disker self-test (ordinary fixtures and PTYs, no real disk mounts).
+# Version: 1.1.0 | License: MIT | Author: zarai-ai contributors
+# Runtime: Linux, CPython 3.8+; acquisition uses standard util-linux tools.
+# Entry points: volstow; bin/tool; src/inspect-drive.sh (compatibility).
+# Identity: config/brand.json supplies the name; config/defaults.json supplies
+# release/runtime defaults and the stable storage namespace. Both are bundled.
+# This header is generated; edit templates/metadata.header.in, then run
+# python3 tools/project.py sync. The operational source below is edited directly.
+# Default: inventory only. Inspection does not edit fstab or repair filesystems.
+# Persistence: explicit plan -> verify -> apply; reviewed data mounts are RO.
+# HOLD_MOUNT=0 releases inspection mounts; 1 retains a completed verified mount.
+# DEBUG=0 keeps logs concise; 1 includes commands. TARGET, TOP_N=20 and
+# HASH_COUNT=50 retain the original inspection interface. No telemetry.
+# Reports: private /tmp/drive-inspect-UTC_TIMESTAMP.RANDOM directories.
+# Terminal contract: plain text, no mode changes, no signals to parent shells.
+# Acquisition blocks source writes through its own read-only loop; unrelated
+# privileged writers and device firmware remain outside its control.
+# Self-tests: volstow self-test; fixtures and PTYs, no real disk mounts.
 # Provenance: archive/inspect-drive.original.sh retains the original bytes.
-# Research applied: subshell-isolated shims protect caller shells; read-only
-# loop acquisition and no-replay flags protect inspection; UUID revalidation
-# and explicit mount dependencies guide persistence. Full-file hashing keeps
-# deduplication evidence honest. mergerfs is a namespace, not file striping.
-# Directory fsync persists ledger names before configuration edits.
-# Research citations (primary sources; see docs/RESEARCH.md for applications):
+# Research applied: isolated shims preserve caller shells; no-replay flags and
+# read-only loop acquisition protect evidence; UUID checks and mount dependencies
+# guide persistence. Whole-file hashing supports content comparison. Directory
+# fsync persists recovery records. Yarn unpacking gives Python a real file path.
+# Research citations (primary sources; application notes in docs/RESEARCH.md):
 # [R1] https://www.gnu.org/software/bash/manual/bash.html
 # [R2] https://man7.org/linux/man-pages/man8/losetup.8.html
 # [R3] https://docs.kernel.org/admin-guide/ext4.html
@@ -41,8 +43,9 @@
 # [R5] https://libguestfs.org/hivexsh.1.html
 # [R6] https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html
 # [R7] https://trapexit.github.io/mergerfs/latest/config/minfreespace/
-# [R8] https://docs.npmjs.com/cli/v12/commands/npm-exec/
+# [R8] https://docs.npmjs.com/cli/v11/configuring-npm/package-json/
 # [R9] https://man7.org/linux/man-pages/man2/fsync.2.html
+# [R10] https://yarnpkg.com/configuration/manifest#preferUnplugged
 
 # S1 | Section 1 | Runtime and lifecycle
 # Clear signals. Predictable exits. A shell that stays yours.
@@ -75,7 +78,6 @@ import traceback
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.0.0"
 SCHEMA = 1
 OUT = RAW = MNT = None
 HOLD = DEBUG = False
@@ -126,6 +128,168 @@ class Stop(Exception):
         self.code, self.message = code, message
 
 
+def load_project_config(root):
+    """Resolve product identity once, separately from persistent storage identity."""
+
+    def object_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate configuration key: " + key)
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError("Non-JSON configuration value: " + value)
+
+    def read(name):
+        path = Path(root) / "config" / name
+        try:
+            result = json.loads(
+                path.read_text(encoding="utf-8"),
+                object_pairs_hook=object_pairs,
+                parse_constant=invalid_constant,
+            )
+        except (OSError, UnicodeError, ValueError) as exc:
+            raise ValueError("Cannot load " + str(path) + ": " + str(exc)) from exc
+        if not isinstance(result, dict):
+            raise ValueError(str(path) + " must contain a JSON object.")
+        return result
+
+    defaults, brand = read("defaults.json"), read("brand.json")
+    if (
+        type(defaults.get("schema_version")) is not int
+        or defaults["schema_version"] != 1
+    ):
+        raise ValueError("defaults.schema_version must be 1.")
+    name = brand.get("name")
+    if (
+        not isinstance(name, str)
+        or not 2 <= len(name) <= 48
+        or re.fullmatch(r"[A-Za-z][A-Za-z0-9]*(?:[ -]+[A-Za-z0-9]+)*", name) is None
+    ):
+        raise ValueError(
+            "brand.name must be 2..48 ASCII letters, digits, spaces or hyphens; start with a letter."
+        )
+    command = re.sub(r"[ -]+", "-", name.lower())
+    publisher = brand.get("publisher")
+    account_pattern = r"[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?"
+    if (
+        not isinstance(publisher, str)
+        or re.fullmatch(account_pattern, publisher) is None
+    ):
+        raise ValueError("brand.publisher must be a lowercase GitHub/npm account name.")
+    tagline = brand.get("tagline", "")
+    if not isinstance(tagline, str) or any(not c.isprintable() for c in tagline):
+        raise ValueError("brand.tagline must be a single printable line.")
+    version = defaults.get("version")
+    prerelease_identifier = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+    version_pattern = (
+        r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+        + r"(?:-"
+        + prerelease_identifier
+        + r"(?:\."
+        + prerelease_identifier
+        + r")*)?"
+        + r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
+    )
+    if not isinstance(version, str) or re.fullmatch(version_pattern, version) is None:
+        raise ValueError("defaults.version must be a semantic version.")
+    for key in ("runtime", "storage", "distribution"):
+        if not isinstance(defaults.get(key), dict):
+            raise ValueError("defaults." + key + " must be a JSON object.")
+    runtime, storage, distribution = (
+        defaults["runtime"],
+        defaults["storage"],
+        defaults["distribution"],
+    )
+    python_minimum, node_minimum = runtime.get("python_minimum"), runtime.get(
+        "node_minimum"
+    )
+    if (
+        not isinstance(python_minimum, str)
+        or re.fullmatch(r"[3-9]\.[0-9]+", python_minimum) is None
+    ):
+        raise ValueError("runtime.python_minimum must be a major.minor version.")
+    if tuple(int(part) for part in python_minimum.split(".")) < (3, 8):
+        raise ValueError("runtime.python_minimum cannot be below 3.8.")
+    if (
+        not isinstance(node_minimum, str)
+        or re.fullmatch(r"[1-9][0-9]*", node_minimum) is None
+    ):
+        raise ValueError("runtime.node_minimum must be a major version.")
+    namespace, report_prefix = storage.get("namespace"), storage.get("report_prefix")
+    for key, value in (("namespace", namespace), ("report_prefix", report_prefix)):
+        if (
+            not isinstance(value, str)
+            or re.fullmatch(r"[a-z][a-z0-9-]{1,47}", value) is None
+        ):
+            raise ValueError("storage." + key + " must be a lowercase path-safe name.")
+    scope = distribution.get("npm_scope")
+    if scope is not None:
+        if (
+            not isinstance(scope, str)
+            or re.fullmatch(account_pattern, scope.lstrip("@")) is None
+            or scope.startswith("@@")
+        ):
+            raise ValueError(
+                "distribution.npm_scope must be null or a valid account scope."
+            )
+        scope = "@" + scope.lstrip("@")
+    registry = distribution.get("npm_registry")
+    if (
+        not isinstance(registry, str)
+        or re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?/?", registry) is None
+    ):
+        raise ValueError("distribution.npm_registry must be an HTTPS registry origin.")
+    package_name = (scope + "/" if scope else "") + command
+    published_release = distribution.get("published_release")
+    if published_release is not None:
+        if not isinstance(published_release, str):
+            raise ValueError(
+                "distribution.published_release must be null or an exact name@version coordinate."
+            )
+        recorded_name, separator, recorded_version = published_release.rpartition("@")
+        if (
+            not separator
+            or len(recorded_name) > 214
+            or re.fullmatch(
+                r"(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*", recorded_name
+            )
+            is None
+            or re.fullmatch(version_pattern, recorded_version) is None
+        ):
+            raise ValueError(
+                "distribution.published_release must be null or an exact name@version coordinate."
+            )
+    # Publication belongs to a recorded release, not to whichever name/version
+    # the user chooses next. This comparison is local; it makes no network call.
+    published = published_release == package_name + "@" + version
+    # A new name changes presentation, commands and distribution. It does not
+    # rename the on-disk ledger or invalidate already reviewed fstab blocks.
+    return {
+        "name": name,
+        "display_name": name,
+        "command": command,
+        "publisher": publisher,
+        "package_name": package_name,
+        "repository": publisher + "/" + command,
+        "tagline": tagline,
+        "version": version,
+        "schema_version": defaults["schema_version"],
+        "state_namespace": namespace,
+        "report_prefix": report_prefix,
+        "python_minimum": python_minimum,
+        "node_minimum": node_minimum,
+        "npm_scope": scope,
+        "npm_registry": registry.rstrip("/"),
+        "published_release": published_release,
+        "registry_published": published,
+        "brand": brand,
+        "defaults": defaults,
+    }
+
+
 def terminal_safe(value):
     """A disk label or filename must never become a terminal escape command."""
     return "".join(
@@ -151,6 +315,25 @@ def log(event, message, level="INFO"):
                 handle.write(line + "\n")
         except OSError:
             pass
+
+
+# Resolve beside the installed program, never from the caller's working
+# directory or an environment-provided file. An incomplete package stops here.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+try:
+    PROJECT = load_project_config(PROJECT_ROOT)
+except ValueError as config_error:
+    if __name__ != "__main__":
+        raise
+    log("STARTING", "tool configuration")
+    log("REFUSED", str(config_error), "ERROR")
+    log("ENDING", "exit=12; project configuration unavailable", "ERROR")
+    raise SystemExit(12)
+
+NAME, COMMAND, VERSION = PROJECT["name"], PROJECT["command"], PROJECT["version"]
+PACKAGE_NAME = PROJECT["package_name"]
+STATE_NAMESPACE, REPORT_PREFIX = PROJECT["state_namespace"], PROJECT["report_prefix"]
+PYTHON_MINIMUM = tuple(int(part) for part in PROJECT["python_minimum"].split("."))
 
 
 def progress(message):
@@ -1517,7 +1700,9 @@ DECISION_MATRIX = json.loads(
 )
 
 
-REPORT_README = """Disker inspection report
+REPORT_README = (
+    NAME
+    + """ inspection report
 
 Start with status.json and mount_verification.json. Exit 0 means collection
 completed within the documented scope, not that the disk is healthy.
@@ -1554,13 +1739,15 @@ After expert review, plan -> verify -> apply enables read-only persistence.
 Keep plan.json, verification.json and transaction-result.json outside this
 acquired report. See docs/USAGE.md. No writable home migration is automated.
 """
+)
 
 
 def initialize_reports():
     global OUT, RAW, MNT
     OUT = Path(
         tempfile.mkdtemp(
-            prefix="drive-inspect-"
+            prefix=REPORT_PREFIX
+            + "-"
             + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
             + ".",
             dir="/tmp",
@@ -1777,7 +1964,9 @@ def inspect(args):
 # only defines functions. CLI dispatch is the sole operational entry point.
 
 PERSIST_FSTAB = Path("/etc/fstab")
-PERSIST_ROOT = Path("/var/lib/disker")
+# This namespace is a storage protocol, not the product's current display name.
+# Keep it stable so existing plans, ledgers and fstab ownership survive a rename.
+PERSIST_ROOT = Path("/var/lib") / STATE_NAMESPACE
 PERSIST_MOUNT_ROOT = Path("/mnt")
 PERSIST_FILES = ("devices.json", "mount_verification.json", "status.json")
 PERSIST_OPTIONS = {
@@ -1880,7 +2069,7 @@ def persist_plan(report_dir, label):
         "schema_version": 1,
         "mode": "read-only",
         "label": label,
-        "target": str(PERSIST_MOUNT_ROOT / ("disker-" + label)),
+        "target": str(PERSIST_MOUNT_ROOT / (STATE_NAMESPACE + "-" + label)),
         "source": source,
         "evidence_sha256": evidence,
     }
@@ -1904,8 +2093,12 @@ def _p_validate(plan):
         raise Stop(17, "Only version-1 read-only plans are supported.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", plan["label"]):
         raise Stop(17, "Label must be 1-32 lowercase letters/digits/hyphens.")
-    if plan["target"] != str(PERSIST_MOUNT_ROOT / ("disker-" + plan["label"])):
-        raise Stop(17, "Only dedicated disker mountpoints are supported.")
+    if plan["target"] != str(
+        PERSIST_MOUNT_ROOT / (STATE_NAMESPACE + "-" + plan["label"])
+    ):
+        raise Stop(
+            17, "Only dedicated " + STATE_NAMESPACE + " mountpoints are supported."
+        )
     s = plan["source"]
     if (
         set(s) != {"uuid", "fstype", "size_bytes", "pttype", "node_type"}
@@ -1929,9 +2122,9 @@ def _p_validate(plan):
 def _p_block(plan):
     driver = "ntfs-3g" if plan["source"]["fstype"] == "ntfs" else "ext4"
     return (
-        f"# BEGIN disker {plan['sha256']}\nUUID={plan['source']['uuid']} {plan['target']} "
+        f"# BEGIN {STATE_NAMESPACE} {plan['sha256']}\nUUID={plan['source']['uuid']} {plan['target']} "
         f"{driver} {PERSIST_OPTIONS[plan['source']['fstype']]} 0 0\n"
-        f"# END disker {plan['sha256']}\n"
+        f"# END {STATE_NAMESPACE} {plan['sha256']}\n"
     ).encode()
 
 
@@ -2162,7 +2355,9 @@ def _p_atomic(path, expected, data):
     old, metadata = _p_read(path)
     if old != expected or metadata.st_nlink != 1:
         raise Stop(17, "Concurrent edit/hardlinked file; replacement refused.")
-    fd, temporary = tempfile.mkstemp(prefix=".disker-", dir=path.parent)
+    fd, temporary = tempfile.mkstemp(
+        prefix="." + STATE_NAMESPACE + "-", dir=path.parent
+    )
     try:
         os.fchown(fd, metadata.st_uid, metadata.st_gid)
         os.fchmod(fd, stat.S_IMODE(metadata.st_mode))
@@ -2243,7 +2438,8 @@ def _p_remove_preflight(plan, transaction, node):
     before, _ = _p_read(PERSIST_FSTAB)
     block = _p_block(plan)
     if before.count(block) > 1 or (
-        before.count(block) == 0 and ("disker " + plan["sha256"]).encode() in before
+        before.count(block) == 0
+        and (STATE_NAMESPACE + " " + plan["sha256"]).encode() in before
     ):
         raise Stop(15, "Owned fstab block changed; no cleanup attempted.")
     rows = _p_mounts(plan)
@@ -2258,7 +2454,7 @@ def _p_remove_preflight(plan, transaction, node):
             after = backup
         else:
             after = before.replace(block, b"", 1)
-    elif block in before or ("disker " + plan["sha256"]).encode() in before:
+    elif block in before or (STATE_NAMESPACE + " " + plan["sha256"]).encode() in before:
         raise Stop(15, "Owned fstab block changed; no stale overwrite attempted.")
     return before, after, rows
 
@@ -3414,6 +3610,276 @@ def self_test(args):
     ]:
         add_cleanup_case(name, options)
 
+    class ProjectConfigTests(unittest.TestCase):
+        """A rename updates identity while preserving the storage contract."""
+
+        def setUp(self):
+            self.temp = tempfile.TemporaryDirectory(prefix="tool-config-test-")
+            self.root = Path(self.temp.name) / "installed package"
+            (self.root / "config").mkdir(parents=True)
+            (self.root / "src").mkdir()
+            (self.root / "bin").mkdir()
+            self.brand = json.loads(json.dumps(PROJECT["brand"]))
+            self.defaults = json.loads(json.dumps(PROJECT["defaults"]))
+            self.script = self.root / "src/tool.py"
+            self.script.write_text(SOURCE, encoding="utf-8")
+            shutil.copy2(PROJECT_ROOT / "bin/tool", self.root / "bin/tool")
+            self.write_config()
+
+        def tearDown(self):
+            self.temp.cleanup()
+
+        def write_config(self):
+            for name, value in (("brand", self.brand), ("defaults", self.defaults)):
+                (self.root / "config" / (name + ".json")).write_text(
+                    json.dumps(value), encoding="utf-8"
+                )
+
+        def cli(self, *args, **kwargs):
+            return subprocess.run(
+                [sys.executable, "-I", str(self.script)] + list(args),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                timeout=10,
+                **kwargs,
+            )
+
+        def test_one_name_derives_display_command_package_and_repository(self):
+            old = load_project_config(self.root)
+            self.brand["name"] = "Fixture Reach"
+            self.write_config()
+            changed = load_project_config(self.root)
+            self.assertEqual(changed["display_name"], "Fixture Reach")
+            self.assertEqual(changed["command"], "fixture-reach")
+            self.assertTrue(changed["package_name"].endswith("fixture-reach"))
+            self.assertEqual(
+                changed["repository"], changed["publisher"] + "/fixture-reach"
+            )
+            for key in (
+                "state_namespace",
+                "report_prefix",
+                "version",
+                "python_minimum",
+                "node_minimum",
+            ):
+                self.assertEqual(changed[key], old[key])
+
+        def test_scoped_package_keeps_the_short_executable(self):
+            self.brand["name"] = "Fixture Reach"
+            for scope in ("fixture-lab", "@fixture-lab"):
+                with self.subTest(scope=scope):
+                    self.defaults["distribution"]["npm_scope"] = scope
+                    self.write_config()
+                    project = load_project_config(self.root)
+                    self.assertEqual(
+                        project["package_name"], "@fixture-lab/fixture-reach"
+                    )
+                    self.assertEqual(project["command"], "fixture-reach")
+
+        def test_invalid_product_names_are_refused(self):
+            for name in (
+                "",
+                "x",
+                "../drive",
+                "a/b",
+                "evil\nname",
+                "x;exit",
+                "-bad",
+                " bad",
+                "bad ",
+                "drivé",
+                "a" * 49,
+                42,
+            ):
+                with self.subTest(name=name):
+                    self.brand["name"] = name
+                    self.write_config()
+                    with self.assertRaisesRegex(ValueError, "brand.name"):
+                        load_project_config(self.root)
+
+        def test_publication_record_tracks_the_exact_name_and_version(self):
+            project = load_project_config(self.root)
+            self.defaults["distribution"]["published_release"] = None
+            self.write_config()
+            self.assertFalse(load_project_config(self.root)["registry_published"])
+            coordinate = project["package_name"] + "@" + project["version"]
+            self.defaults["distribution"]["published_release"] = coordinate
+            self.write_config()
+            recorded = load_project_config(self.root)
+            self.assertTrue(recorded["registry_published"])
+            self.assertEqual(recorded["published_release"], coordinate)
+            self.brand["name"] = "Unpublished Fixture"
+            self.write_config()
+            renamed = load_project_config(self.root)
+            self.assertFalse(renamed["registry_published"])
+            self.assertEqual(renamed["published_release"], coordinate)
+            self.assertEqual(renamed["state_namespace"], project["state_namespace"])
+            self.brand["name"] = project["name"]
+            self.defaults["version"] = (
+                "99.0.0" if project["version"] != "99.0.0" else "100.0.0"
+            )
+            self.write_config()
+            self.assertFalse(load_project_config(self.root)["registry_published"])
+
+        def test_publication_record_supports_and_distinguishes_scopes(self):
+            self.brand["name"] = "Fixture Reach"
+            self.defaults["distribution"]["npm_scope"] = "@fixture-lab"
+            self.defaults["distribution"]["published_release"] = (
+                "@fixture-lab/fixture-reach@" + self.defaults["version"]
+            )
+            self.write_config()
+            self.assertTrue(load_project_config(self.root)["registry_published"])
+            self.defaults["distribution"]["npm_scope"] = "@another-lab"
+            self.write_config()
+            self.assertFalse(load_project_config(self.root)["registry_published"])
+
+        def test_publication_record_refuses_non_exact_coordinates(self):
+            for value in (
+                True,
+                False,
+                1,
+                {},
+                "",
+                "fixture",
+                "fixture@latest",
+                "fixture@^1.0.0",
+                "fixture@1.0",
+                "fixture@01.0.0",
+                "fixture@1.0.0-01",
+                "fixture@1.0.0-beta..1",
+                "@scope@1.0.0",
+                "@scope/name@1.0.0\n",
+                "@scope/name@1.0.0 extra",
+                "fixture@1.0.0 || 2.0.0",
+            ):
+                with self.subTest(value=value):
+                    self.defaults["distribution"]["published_release"] = value
+                    self.write_config()
+                    with self.assertRaisesRegex(ValueError, "published_release"):
+                        load_project_config(self.root)
+
+        def test_invalid_technical_configuration_is_refused(self):
+            original = json.loads(json.dumps(self.defaults))
+            cases = [
+                ("schema_version", None, True),
+                ("version", None, "release latest"),
+                ("runtime", "python_minimum", "3.7"),
+                ("runtime", "node_minimum", "22;sh"),
+                ("storage", "namespace", "../escape"),
+                ("storage", "report_prefix", "/tmp/escape"),
+                ("distribution", "npm_scope", "@@invalid"),
+                ("distribution", "npm_registry", "http://registry.example"),
+                ("distribution", "published_release", False),
+            ]
+            for section, key, value in cases:
+                with self.subTest(section=section, key=key):
+                    self.defaults = json.loads(json.dumps(original))
+                    if key is None:
+                        self.defaults[section] = value
+                    else:
+                        self.defaults[section][key] = value
+                    self.write_config()
+                    with self.assertRaises(ValueError):
+                        load_project_config(self.root)
+
+        def test_missing_malformed_duplicate_and_non_json_config_are_refused(self):
+            path = self.root / "config/brand.json"
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "brand.json"):
+                load_project_config(self.root)
+            for content in (
+                "{broken",
+                "[]",
+                '{"name":"One","name":"Two"}',
+                '{"name":NaN}',
+                b"\xff",
+            ):
+                with self.subTest(content=repr(content)):
+                    path.write_bytes(
+                        content if isinstance(content, bytes) else content.encode()
+                    )
+                    with self.assertRaises(ValueError):
+                        load_project_config(self.root)
+
+        def test_runtime_reads_installed_identity_without_regeneration(self):
+            before = self.cli("--version")
+            self.assertEqual(before.returncode, 0, before.stderr)
+            self.brand["name"] = "Fixture Reach"
+            self.write_config()
+            after = self.cli("--version")
+            self.assertEqual(after.returncode, 0, after.stderr)
+            self.assertEqual(after.stdout.strip(), "fixture-reach " + VERSION)
+            self.assertIn("STARTING | fixture-reach", after.stderr)
+            help_result = self.cli("--help")
+            self.assertEqual(help_result.returncode, 0, help_result.stderr)
+            self.assertIn("usage: fixture-reach", help_result.stdout)
+            ns = {"__name__": "fixture_identity", "__file__": str(self.script)}
+            exec(compile(SOURCE, str(self.script), "exec"), ns)
+            self.assertTrue(ns["REPORT_README"].startswith("Fixture Reach inspection"))
+            self.assertEqual(ns["PERSIST_ROOT"], PERSIST_ROOT)
+            self.assertEqual(ns["STATE_NAMESPACE"], STATE_NAMESPACE)
+
+        def test_configuration_is_anchored_to_installation_not_cwd_or_environment(self):
+            elsewhere = Path(self.temp.name) / "caller"
+            (elsewhere / "config").mkdir(parents=True)
+            (elsewhere / "config/brand.json").write_text("{broken", encoding="utf-8")
+            environment = dict(
+                os.environ,
+                PROJECT_CONFIG=str(elsewhere),
+                XDG_CONFIG_HOME=str(elsewhere),
+            )
+            result = self.cli("--version", cwd=elsewhere, env=environment)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), COMMAND + " " + VERSION)
+
+        def test_print_launcher_is_one_absolute_line_and_can_launch_the_tool(self):
+            result = self.cli("--print-launcher")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            launcher = self.root / "bin/tool"
+            self.assertEqual(result.stdout, str(launcher) + "\n")
+            launched = subprocess.run(
+                [result.stdout.rstrip("\n"), "--version"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=10,
+            )
+            self.assertEqual(launched.returncode, 0, launched.stderr)
+            self.assertEqual(launched.stdout.strip(), COMMAND + " " + VERSION)
+            combined = self.cli("--print-launcher", "inventory")
+            self.assertEqual(combined.returncode, 13, combined.stderr)
+            launcher.unlink()
+            missing = self.cli("--print-launcher")
+            self.assertEqual(missing.returncode, 12, missing.stderr)
+            self.assertEqual(missing.stdout, "")
+
+        def test_configuration_failures_leave_the_invoking_shell_running(self):
+            path = self.root / "config/brand.json"
+            for content in (None, "{broken"):
+                with self.subTest(content=content):
+                    if content is None:
+                        path.unlink()
+                    else:
+                        path.write_text(content, encoding="utf-8")
+                    command = shlex.join([str(self.root / "bin/tool"), "--version"])
+                    command += "; status=$?; printf 'CHILD_STATUS=%s\\nPARENT_SURVIVED\\n' \"$status\""
+                    result = subprocess.run(
+                        ["/bin/sh", "-c", command],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                        timeout=10,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("CHILD_STATUS=12", result.stdout)
+                    self.assertIn("PARENT_SURVIVED", result.stdout)
+                    self.assertIn("config/brand.json", result.stderr)
+                    self.assertIn("ENDING | exit=12", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     class RuntimeTests(unittest.TestCase):
         def test_terminal_controls_are_escaped(self):
             value = terminal_safe("line\n\x1b]0;attack\x07\u202e")
@@ -3629,8 +4095,8 @@ def self_test(args):
         def _env():
             env = dict(os.environ)
             env.update(
-                PS1="DISKER_TEST_READY> ",
-                PS2="DISKER_TEST_MORE> ",
+                PS1="TOOL_TEST_READY> ",
+                PS2="TOOL_TEST_MORE> ",
                 PROMPT_COMMAND="",
                 BASH_ENV="/dev/null",
                 ENV="/dev/null",
@@ -3661,10 +4127,10 @@ def self_test(args):
                 else [shell, "-i"]
             )
             with _TestPTY(argv, self._env()) as child:
-                ready = child.collect("DISKER_TEST_READY> ")
-                self.assertIn("DISKER_TEST_READY> ", ready)
+                ready = child.collect("TOOL_TEST_READY> ")
+                self.assertIn("TOOL_TEST_READY> ", ready)
                 child.send(command + "\n")
-                output = child.collect("DISKER_TEST_READY> ")
+                output = child.collect("TOOL_TEST_READY> ")
                 self.assertIsNone(child.poll(), output)
                 child.send("printf 'SECOND_COMMAND_EXECUTED\\n'\n")
                 second = child.collect("SECOND_COMMAND_EXECUTED")
@@ -3672,7 +4138,7 @@ def self_test(args):
                 return output
 
         def test_actual_file_headers_and_shell_syntax(self):
-            self.assertEqual(self.canonical.name, "disker.py")
+            self.assertEqual(self.canonical.name, "tool.py")
             self.assertTrue(
                 self.canonical.read_bytes().startswith(b"#!/usr/bin/env python3\n")
             )
@@ -3694,10 +4160,10 @@ def self_test(args):
         def test_direct_python_help_and_unknown_command(self):
             help_result = self.python_cli("--help")
             self.assertEqual(help_result.returncode, 0, help_result.stderr)
-            self.assertIn("usage: disker", help_result.stdout)
-            error_result = self.python_cli("__disker_unknown_test_command__")
+            self.assertIn("usage: " + COMMAND, help_result.stdout)
+            error_result = self.python_cli("__tool_unknown_test_command__")
             self.assertEqual(error_result.returncode, 13, error_result.stderr)
-            self.assertIn("__disker_unknown_test_command__", error_result.stderr)
+            self.assertIn("__tool_unknown_test_command__", error_result.stderr)
             self.assertNotIn("Traceback (most recent call last)", error_result.stderr)
 
         def test_parent_survives_child_launchers(self):
@@ -3724,16 +4190,16 @@ def self_test(args):
                 for wrapper in self.wrappers:
                     with self.subTest(shell=name, wrapper=str(wrapper)):
                         command = (
-                            "set +e; umask 022; DISKER_TEST_PARENT=original; export DISKER_TEST_PARENT; "
+                            "set +e; umask 022; TOOL_TEST_PARENT=original; export TOOL_TEST_PARENT; "
                             "before_flags=$-; before_umask=$(umask); before_traps=$(trap); "
                             "before_path=$PATH; before_locale=$LC_ALL; "
-                            "set -- __disker_unknown_test_command__; . "
+                            "set -- __tool_unknown_test_command__; . "
                             + shlex.quote(str(wrapper))
                             + "; status=$?; "
                             "printf 'SOURCE_STATUS=%s\\n' \"$status\"; "
                             'if [ "$before_flags" = "$-" ] && [ "$before_umask" = "$(umask)" ] && '
                             '[ "$before_traps" = "$(trap)" ] && [ "$before_path" = "$PATH" ] && '
-                            '[ "$before_locale" = "$LC_ALL" ] && [ "$DISKER_TEST_PARENT" = original ]; '
+                            '[ "$before_locale" = "$LC_ALL" ] && [ "$TOOL_TEST_PARENT" = original ]; '
                             "then printf 'CALLER_STATE_PRESERVED\\n'; else printf 'CALLER_STATE_CHANGED\\n'; fi; "
                             "printf 'PARENT_SURVIVED\\n'"
                         )
@@ -3749,7 +4215,7 @@ def self_test(args):
                 output = child.collect(timeout=5)
                 self.assertEqual(child.poll(), 0, output)
                 self.assertTrue(child.eof, output)
-                self.assertIn("usage: disker", output)
+                self.assertIn("usage: " + COMMAND, output)
 
         def test_signal_handlers_are_callable_without_parent_signal_changes(self):
             before = {
@@ -3764,7 +4230,7 @@ def self_test(args):
         def test_signal_interrupt_reaps_only_the_owned_command_child(self):
             helper = """
     import importlib.util, os, signal, sys
-    spec = importlib.util.spec_from_file_location('disker_signal_fixture', sys.argv[1])
+    spec = importlib.util.spec_from_file_location('tool_signal_fixture', sys.argv[1])
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -3781,7 +4247,7 @@ def self_test(args):
     """
             for signum in (signal.SIGINT, signal.SIGTERM):
                 with self.subTest(signal=signum), tempfile.TemporaryDirectory(
-                    prefix="disker-signal-test-"
+                    prefix="tool-signal-test-"
                 ) as directory:
                     pid_file = Path(directory) / "worker.pid"
                     child = subprocess.Popen(
@@ -3838,7 +4304,7 @@ def self_test(args):
 
     class PersistenceTests(unittest.TestCase):
         def setUp(self):
-            self.p = types.ModuleType("disker_persistence_fixture")
+            self.p = types.ModuleType("tool_persistence_fixture")
             self.p.__file__ = str(SCRIPT)
             exec(compile(SOURCE, str(SCRIPT), "exec"), self.p.__dict__)
 
@@ -3857,7 +4323,7 @@ def self_test(args):
                     super().__init__(message)
 
             self.p.Stop = Stop
-            self.temp = tempfile.TemporaryDirectory(prefix="disker-persist-mock-")
+            self.temp = tempfile.TemporaryDirectory(prefix="tool-persist-mock-")
             self.root = Path(self.temp.name)
             self.p.PERSIST_FSTAB = self.root / "fstab"
             self.p.PERSIST_ROOT = self.root / "state"
@@ -3949,7 +4415,7 @@ def self_test(args):
                     )
                 result["stdout"] = json.dumps({"filesystems": rows})
             elif argv[0] == "systemd-escape":
-                result["stdout"] = "mnt-disker-data.mount\n"
+                result["stdout"] = "mnt-" + STATE_NAMESPACE + "-data.mount\n"
             elif argv[:2] == ["systemctl", "show"]:
                 pass
             elif argv == ["systemctl", "daemon-reload"]:
@@ -4012,6 +4478,20 @@ def self_test(args):
             )
             self.assertTrue(self.apply()["idempotent"])
             self.assertEqual(sum(a[0] == "mount" for a in self.calls), 1)
+
+        def test_rebrand_preserves_existing_plan_block_ledger_and_rollback(self):
+            original_plan = dict(self.plan)
+            original_block = self.p._p_block(self.plan)
+            self.apply()
+            self.p.NAME = "Fixture Reach"
+            self.p.COMMAND = "fixture-reach"
+            self.p.PACKAGE_NAME = "fixture-reach"
+            self.p._p_validate(self.plan)
+            self.assertEqual(self.p.persist_plan(self.report, "data"), original_plan)
+            self.assertEqual(self.p._p_block(self.plan), original_block)
+            self.assertTrue(self.apply()["idempotent"])
+            self.assertEqual(self.rollback()["state"], "rolled_back")
+            self.assertEqual(self.p.PERSIST_FSTAB.read_bytes(), self.original)
 
         def preview(self, action):
             if action == "apply":
@@ -4700,7 +5180,7 @@ def self_test(args):
     loader = unittest.TestLoader()
     selected_suite = unittest.TestSuite()
     sections = {
-        "S1": [RuntimeTests],
+        "S1": [ProjectConfigTests, RuntimeTests],
         "S2": [RuntimeTests],
         "S3": [CleanupTests],
         "S4": [InspectorTests],
@@ -4709,6 +5189,7 @@ def self_test(args):
         "S7": [PersistenceTests],
         "terminal": [TerminalTests],
         "all": [
+            ProjectConfigTests,
             RuntimeTests,
             InspectorTests,
             CleanupTests,
@@ -4850,10 +5331,15 @@ class ArgumentParser(argparse.ArgumentParser):
 
 def arguments(argv):
     parser = ArgumentParser(
-        prog="disker",
+        prog=COMMAND,
         description="Inspect disks safely; keep reviewed read-only mounts across reboots.",
     )
-    parser.add_argument("--version", action="version", version="disker " + VERSION)
+    parser.add_argument("--version", action="version", version=COMMAND + " " + VERSION)
+    parser.add_argument(
+        "--print-launcher",
+        action="store_true",
+        help="Print the absolute direct launcher path for a reviewed sudo command.",
+    )
     commands = parser.add_subparsers(dest="command")
     for name, help_text in [
         ("inventory", "List disks; do not mount or create reports."),
@@ -4908,7 +5394,9 @@ def arguments(argv):
         if name == "plan":
             command.add_argument("--report", required=True, type=Path)
             command.add_argument(
-                "--label", required=True, help="Safe name for /mnt/disker-LABEL."
+                "--label",
+                required=True,
+                help="Safe name for /mnt/" + STATE_NAMESPACE + "-LABEL.",
             )
         if name in ("verify", "apply", "rollback"):
             command.add_argument("--report", required=True, type=Path)
@@ -4939,6 +5427,16 @@ def arguments(argv):
 
 
 def s7_dispatch(args):
+    if args.print_launcher:
+        if args.command is not None:
+            raise Stop(13, "Use --print-launcher without a subcommand.")
+        launcher = PROJECT_ROOT / "bin/tool"
+        if not launcher.is_file() or not os.access(launcher, os.X_OK):
+            raise Stop(
+                12, "The installed package is missing its executable bin/tool launcher."
+            )
+        print(str(launcher), flush=True)
+        return 0
     if args.command == "inventory":
         s2_inventory(args.target)
         print(
@@ -4958,24 +5456,29 @@ def s7_dispatch(args):
         return self_test(args)
     if args.command in ("plan", "verify", "apply", "rollback"):
         return persistence_command(args)
-    raise Stop(13, "Choose a subcommand; use disker --help.")
+    raise Stop(13, "Choose a subcommand; use " + COMMAND + " --help.")
 
 
 def main(argv=None):
     started = time.monotonic()
     code = 0
     old_handlers = {}
-    log("STARTING", "disker " + VERSION)
+    log("STARTING", COMMAND + " " + VERSION)
     try:
         args = arguments(sys.argv[1:] if argv is None else argv)
-        if sys.version_info < (3, 8):
-            raise Stop(12, "CPython 3.8 or newer is required.")
+        if sys.version_info < PYTHON_MINIMUM:
+            raise Stop(
+                12, "CPython " + PROJECT["python_minimum"] + " or newer is required."
+            )
         if not sys.platform.startswith("linux"):
             raise Stop(13, "Linux is required. Use --help on other platforms.")
         s1_runtime(args)
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             old_handlers[sig] = signal.signal(sig, interrupted)
-        log("WHAT IT'S DOING", args.command)
+        log(
+            "WHAT IT'S DOING",
+            "locate installed launcher" if args.print_launcher else args.command,
+        )
         code = s7_dispatch(args)
         sys.stdout.flush()
     except Stop as exc:

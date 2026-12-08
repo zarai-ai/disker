@@ -1,10 +1,11 @@
+<!-- Generated from templates/THEORY.md.in; edit the template or config. -->
 # Theory and interpretation
 
-Disker separates four questions: **which device is this, what can be read from it, what does that evidence establish, and what persistent change was actually reviewed?** Each answer has a different evidence requirement.
+Volstow separates four questions: **which device is this, what can be read from it, what does that evidence establish, and what persistent change was actually reviewed?** Each answer has a different evidence requirement.
 
 ## 1. Device identity precedes filesystem interpretation
 
-A size near 3 TB proposes a candidate. It does not establish that the device is NTFS, contains Windows, or is the intended source. Disker combines block inventory, major/minor identity, filesystem probes, UUID resolution, current mounts, and holder checks before acquisition.
+A size near 3 TB proposes a candidate. It does not establish that the device is NTFS, contains Windows, or is the intended source. Volstow combines block inventory, major/minor identity, filesystem probes, UUID resolution, current mounts, and holder checks before acquisition.
 
 `UUID=` is a filesystem identifier; it is not a physical-drive fingerprint. Cloning may duplicate it, and reformatting may replace it. A saved report therefore cannot replace current-device checks. See [mount identifiers](https://man7.org/linux/man-pages/man8/mount.8.html) and [blkid](https://man7.org/linux/man-pages/man8/blkid.8.html).
 
@@ -31,7 +32,7 @@ Reports are written to separately checked storage. Their creation is an intentio
 
 The UEFI system partition is separate from the Windows partition in standard Windows layouts. Inspecting one partition cannot establish the contents or configuration of the other. See [Microsoft's UEFI/GPT partition documentation](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions).
 
-Disker reads the base hive using `hivexsh` without write mode. It does not replay registry transaction logs. The report's `version_verified` field describes successful extraction of the required base-hive identity fields; it does not certify bootability or transactional freshness. Preserve build number, revision, edition, and installation type alongside the raw product name. Do not infer the marketed Windows version from `ProductName` alone. See [hivexsh](https://libguestfs.org/hivexsh.1.html) and the current [Windows release information](https://learn.microsoft.com/en-us/windows/release-health/).
+Volstow reads the base hive using `hivexsh` without write mode. It does not replay registry transaction logs. The report's `version_verified` field describes successful extraction of the required base-hive identity fields; it does not certify bootability or transactional freshness. Preserve build number, revision, edition, and installation type alongside the raw product name. Do not infer the marketed Windows version from `ProductName` alone. See [hivexsh](https://libguestfs.org/hivexsh.1.html) and the current [Windows release information](https://learn.microsoft.com/en-us/windows/release-health/).
 
 ## 4. File totals and hashes answer different questions
 
@@ -65,4 +66,20 @@ The first release persists optional NTFS/ext4 data mounts read-only, with dump/f
 
 Pooling does not make one file span independent branches. A large or growing file must fit on a suitable branch; concurrent writers, quotas, placement rules, and reserves can still produce `ENOSPC`. `minfreespace` influences branch selection and is not a promise that future growth will fit. See [mergerfs minfreespace](https://trapexit.github.io/mergerfs/latest/config/minfreespace/) and [compatibility](https://trapexit.github.io/mergerfs/latest/faq/compatibility_and_integration/).
 
-Disker emits a decision matrix and dormant examples. It does not deploy a writable pool, migrate `/home`, or replace the necessary metadata, application, and failure-mode checks.
+Volstow emits a decision matrix and dormant examples. It does not deploy a writable pool, migrate `/home`, or replace the necessary metadata, application, and failure-mode checks.
+
+## 7. Terminal lifetime belongs to the caller
+
+Executing a child process and sourcing shell text are different operations. The compatibility launchers isolate shell options, traps, environment changes, and interpreter replacement inside a subshell. They refuse ordinary sourcing without calling `exit` in the caller. The Node transport starts one Python child without shell evaluation and forwards signals only to that child.
+
+The runtime does not alter terminal modes. It emits ordinary timestamped lines and escapes control characters in labels and filenames. Cleanup tracks resources created by the current operation; it does not signal the terminal session or its process group. The in-file pseudo-terminal tests observe shell survival and a subsequent command, rather than treating a zero exit code as proof of terminal safety. See the [Bash execution environment](https://www.gnu.org/software/bash/manual/html_node/Command-Execution-Environment.html).
+
+A terminal emulator can be configured to close its window when its primary process ends. The tool cannot override that policy, recover from uncatchable termination, or establish the cause of an earlier window closure without launch-path evidence. [Forensics](docs/FORENSICS.md) separates the observed reproduction from those unresolved conditions.
+
+## 8. Product identity and storage identity have different lifetimes
+
+A visible name can change without relocating a user's mounted data. `config/brand.json` supplies the display name; `config/defaults.json` supplies the storage namespace and runtime/distribution defaults. One resolver derives the command, package name, and repository from the brand. Runtime presentation reads the installed configuration directly, while static documentation and metadata are regenerated from templates.
+
+The namespace `disker` deliberately stays independent of the current product name. It identifies existing mount targets, fstab ownership markers, and transaction records. Renaming those as a cosmetic change would orphan recovery state or invalidate reviewed plans. A storage-protocol migration is therefore separate from a rebrand.
+
+A file watcher can regenerate a checkout after a configuration edit; it cannot rename an installed executable or publish a registry release. Generated-file checks and a single-field rename regression verify the local contract. See [configuration](docs/CONFIGURATION.md) for the exact edit, synchronization, and publication boundaries.

@@ -22,12 +22,12 @@ jobs:
     permissions:
       contents: write
     env:
-      DISKER_RELEASE_TAG: ${{ github.event.release.tag_name }}
+      TOOL_RELEASE_TAG: ${{ github.event.release.tag_name }}
     steps:
       - name: Set the runner-local release directory
         run: |
           set -euo pipefail
-          printf 'DISKER_ASSET_DIR=%s/disker-release\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'TOOL_ASSET_DIR=%s/tool-release\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -51,31 +51,34 @@ jobs:
 
           package = json.loads(Path("package.json").read_text(encoding="utf-8"))
           tag = "v" + package["version"]
-          if os.environ["DISKER_RELEASE_TAG"] != tag:
+          if os.environ["TOOL_RELEASE_TAG"] != tag:
               raise SystemExit("Release tag must exactly match " + tag)
           if os.environ["GITHUB_REF"] != "refs/tags/" + tag:
               raise SystemExit("Release event does not identify the expected tag")
+          command = next(iter(package["bin"]))
           runtime = subprocess.check_output(
-              [sys.executable, "-I", "src/disker.py", "--version"], text=True
+              [sys.executable, "-I", "src/tool.py", "--version"], text=True
           ).strip()
-          if runtime != "disker " + package["version"]:
+          if runtime != command + " " + package["version"]:
               raise SystemExit("Canonical runtime version differs from package.json")
           PY
+      - name: Check generated identity
+        run: python3 -I tools/project.py check
       - name: Run canonical in-file self-tests
-        run: python3 -I src/disker.py self-test --json
+        run: python3 -I src/tool.py self-test --json
       - name: Pack the archive and write its SHA-256 manifest
         id: pack
         run: |
           set -euo pipefail
-          mkdir "$DISKER_ASSET_DIR"
-          npm pack --ignore-scripts --json --pack-destination "$DISKER_ASSET_DIR" > "$DISKER_ASSET_DIR/pack.json"
+          mkdir "$TOOL_ASSET_DIR"
+          npm pack --ignore-scripts --json --pack-destination "$TOOL_ASSET_DIR" > "$TOOL_ASSET_DIR/pack.json"
           python3 -I - <<'PY'
           import hashlib
           import json
           import os
           from pathlib import Path
 
-          directory = Path(os.environ["DISKER_ASSET_DIR"])
+          directory = Path(os.environ["TOOL_ASSET_DIR"])
           package = json.loads(Path("package.json").read_text(encoding="utf-8"))
           packed = json.loads((directory / "pack.json").read_text(encoding="utf-8"))
           expected = package["name"].replace("@", "").replace("/", "-") + "-" + package["version"] + ".tgz"
@@ -89,21 +92,16 @@ jobs:
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
               output.write("archive=" + str(archive) + "\n")
           PY
-      - name: Exercise the packed npx entry point without registry access
+      - name: Exercise the packed package twice
         env:
-          DISKER_ARCHIVE: ${{ steps.pack.outputs.archive }}
-        run: |
-          set -euo pipefail
-          mkdir "$DISKER_ASSET_DIR/smoke" "$DISKER_ASSET_DIR/npm-cache"
-          cd "$DISKER_ASSET_DIR/smoke"
-          npx --offline --yes --ignore-scripts --cache "$DISKER_ASSET_DIR/npm-cache" --package "$DISKER_ARCHIVE" disker --help > help.txt
-          python3 -I -c 'from pathlib import Path; assert "usage: disker" in Path("help.txt").read_text()'
+          TOOL_ARCHIVE: ${{ steps.pack.outputs.archive }}
+        run: python3 -I tools/package_check.py --manager npm --archive "$TOOL_ARCHIVE"
       - name: Attach archive and checksum without replacing existing assets
         env:
           GH_TOKEN: ${{ github.token }}
-          DISKER_ARCHIVE: ${{ steps.pack.outputs.archive }}
+          TOOL_ARCHIVE: ${{ steps.pack.outputs.archive }}
         run: |
           set -euo pipefail
-          cd "$DISKER_ASSET_DIR"
+          cd "$TOOL_ASSET_DIR"
           sha256sum --check SHA256SUMS.txt
-          gh release upload "$DISKER_RELEASE_TAG" "$DISKER_ARCHIVE" "$DISKER_ASSET_DIR/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TOOL_RELEASE_TAG" "$TOOL_ARCHIVE" "$TOOL_ASSET_DIR/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY"

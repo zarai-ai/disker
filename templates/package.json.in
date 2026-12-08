@@ -1,0 +1,30 @@
+{
+  "name": {{package_name|json}},
+  "version": {{version|json}},
+  "description": "Find saved files, inspect Windows drives, and keep read-only volumes mounted on Linux.",
+  "license": "MIT",
+  "author": {{publisher|json}},
+  "bin": {
+    {{command|json}}: "bin/cli.cjs"
+  },
+  "files": [
+    "bin/cli.cjs", "bin/tool", "src/tool.py", "src/inspect-drive.sh",
+    "config/defaults.json", "config/brand.json", "README.md", "assets/hero.svg",
+    "THEORY.md", "ARCHITECTURE.md", "AGENTS.md", "FEATURES.json", "CONTRIBUTING.md",
+    "CHANGELOG.md", "LICENSE", "SECURITY.md", "TODOs.md", "docs/"
+  ],
+  "os": ["linux"],
+  "engines": {"node": ">={{node_minimum}}"},
+  "preferUnplugged": true,
+  "scripts": {
+    "test": "python3 -I src/tool.py self-test --json",
+    "brand:sync": "python3 -I tools/project.py sync",
+    "brand:check": "python3 -I tools/project.py check",
+    "brand:watch": "python3 -I tools/project.py watch"
+  },
+  "keywords": ["linux", "disk", "ntfs", "ext4", "inspection", "mount", "storage"],
+  "repository": {"type": "git", "url": "git+{{repo_url}}.git"},
+  "homepage": "{{repo_url}}#readme",
+  "bugs": {"url": "{{repo_url}}/issues"},
+  "publishConfig": {"access": "public", "registry": {{npm_registry|json}}}
+}

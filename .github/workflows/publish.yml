@@ -1,0 +1,70 @@
+name: Publish npm release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish (must match the configured version)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: npm-publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TOOL_RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install the pinned OIDC-capable npm CLI
+        run: |
+          npm install --global --prefix "$RUNNER_TEMP/publisher" --ignore-scripts --no-audit --no-fund npm@11.19.1
+          printf '%s/publisher/bin\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Require matching identity, repository and tag
+        shell: bash
+        run: |
+          python3 -I tools/project.py check
+          python3 -I - <<'PY'
+          import json, os
+          from pathlib import Path
+          package = json.loads(Path("package.json").read_text())
+          expected = "v" + package["version"]
+          if os.environ["TOOL_RELEASE_TAG"] != expected:
+              raise SystemExit("Tag must equal " + expected)
+          repository = "git+https://github.com/" + os.environ["GITHUB_REPOSITORY"] + ".git"
+          if package["repository"]["url"] != repository:
+              raise SystemExit("Configured repository must match the publishing repository")
+          PY
+      - name: Verify and pack
+        shell: bash
+        run: |
+          python3 -I tools/project.py self-test
+          python3 -I src/tool.py self-test --json
+          mkdir "$RUNNER_TEMP/package"
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP/package" > "$RUNNER_TEMP/pack.json"
+          tool_archive=$(python3 -c 'import json,os; from pathlib import Path; p=Path(os.environ["RUNNER_TEMP"]); print(p / "package" / json.loads((p/"pack.json").read_text())[0]["filename"])')
+          printf 'TOOL_ARCHIVE=%s\n' "$tool_archive" >> "$GITHUB_ENV"
+          python3 -I tools/package_check.py --manager npm --archive "$tool_archive"
+      - name: Publish the verified archive using configured npm trust
+        run: npm publish "$TOOL_ARCHIVE" --access public --ignore-scripts
+      - name: Verify the exact public registry version
+        run: python3 -I tools/package_check.py --manager npm --archive "$TOOL_ARCHIVE" --published
