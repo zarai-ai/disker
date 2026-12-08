@@ -69,15 +69,15 @@ Registry mode also exercises the manager's one-off runner. JSON records which ca
 docker build --pull --tag tool-selftest .
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
   --read-only --pids-limit 128 \
-  --tmpfs /var/tmp/tool-fixtures:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m \
+  --tmpfs /var/tmp/tool-fixtures:rw,exec,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m \
   tool-selftest
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
   --read-only --pids-limit 128 \
-  --tmpfs /var/tmp/tool-fixtures:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m \
+  --tmpfs /var/tmp/tool-fixtures:rw,exec,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m \
   tool-selftest self-test --section terminal --json
 ```
 
-The private fixture tmpfs permits execution so copied launcher tests can run; this does not change the `noexec` policy for inspected filesystems. These commands expose no host mounts or block devices. The image build needs registry and distribution-package access; test containers have no network. The base image and package choices are in `Dockerfile`. A fixed image tag without a digest and fixed package versions does not make the build bit-for-bit reproducible.
+The private fixture tmpfs explicitly enables `exec` so copied launcher tests can run; this does not change the `noexec` policy for inspected filesystems. These commands expose no host mounts or block devices. The image build needs registry and distribution-package access; test containers have no network. The base image and package choices are in `Dockerfile`. A fixed image tag without a digest and fixed package versions does not make the build bit-for-bit reproducible.
 
 ## CI and evidence
 

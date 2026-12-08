@@ -134,11 +134,11 @@ jobs:
         run: >-
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges
           --read-only --pids-limit 128
-          --tmpfs /var/tmp/tool-fixtures:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m
+          --tmpfs /var/tmp/tool-fixtures:rw,exec,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m
           tool-selftest
       - name: Terminal fixtures inside the container
         run: >-
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges
           --read-only --pids-limit 128
-          --tmpfs /var/tmp/tool-fixtures:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m
+          --tmpfs /var/tmp/tool-fixtures:rw,exec,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=128m
           tool-selftest self-test --section terminal --json
