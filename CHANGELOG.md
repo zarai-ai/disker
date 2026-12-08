@@ -12,6 +12,7 @@
 
 ### Changed
 
+- Adopted Volstow as the public product, command and package name; renamed the GitHub repository to `zarai-ai/volstow`.
 - Neutral canonical filenames (`src/tool.py`, `bin/cli.cjs`) separate implementation paths from product naming.
 - Standard registry-based installation commands replace release-asset URLs in the installation interface; publication status stays explicit until the registry release is verified.
 - Existing schema-1 storage records retain their namespace so a rebrand does not invalidate reviewed plans, fstab ownership or rollback.

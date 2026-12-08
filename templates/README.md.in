@@ -16,7 +16,7 @@ An old SSD can hold years of work. {{display_name}} finds the saved files, reads
 
 ## Install
 
-{{registry_notice}}Linux · Python {{python_minimum}}+ · Node.js {{node_minimum}}+
+{{registry_notice}}Linux · Python {{python_minimum}}+ · Node.js {{node_minimum}}+ for npm-family launchers
 
 ```sh
 npm install -g {{package_name}}

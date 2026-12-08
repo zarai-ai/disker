@@ -4,7 +4,15 @@
 
 `config/brand.json` holds the public name. `config/defaults.json` holds the release version, runtime requirements, registry and stable storage namespace. Follow [Configuration](CONFIGURATION.md) when changing either.
 
-Before committing to a new name, check exact npm and GitHub names and search for an existing storage product with the same name. `python3 tools/project.py name-check` performs a live, exact npm lookup. A 404 is an observation, not a reservation or ownership claim. Do not replace an existing unrelated package.
+Before committing to a new name, check the exact name in every supported registry, the intended GitHub repository, and existing storage products. Check PyPI as well if a Python distribution is anticipated. `python3 tools/project.py name-check` performs a live, exact npm lookup. A 404 is an observation, not a reservation or ownership claim. Do not replace an existing unrelated package.
+
+| Interface | Name authority | Current distribution |
+| --- | --- | --- |
+| npm, npx, pnpm, Bun, Yarn | The configured npm registry | One shared package: `{{package_name}}` |
+| uv, uvx, pipx, pip | PyPI by default | No Python package is implemented or published |
+| curl | The HTTPS URL and its publisher | No curl installer is implemented |
+
+Checking more registry names does not create more installation routes. Publish and exercise a real package before advertising a route as available. Keep normal installation commands in the README; put release-maintenance commands here.
 
 ## Prepare an exact candidate
 

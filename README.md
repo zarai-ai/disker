@@ -20,7 +20,7 @@ An old SSD can hold years of work. Volstow finds the saved files, reads Windows 
 > The registry release is being prepared. The registry commands below
 > are the intended installation interface and are not published yet.
 
-Linux · Python 3.8+ · Node.js 22+
+Linux · Python 3.8+ · Node.js 22+ for npm-family launchers
 
 ```sh
 npm install -g volstow

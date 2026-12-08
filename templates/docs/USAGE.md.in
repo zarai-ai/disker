@@ -18,6 +18,8 @@ npm install -g {{package_name}}
 
 Yarn Modern installs dependencies into a project; it does not use the old `yarn global` interface. Use its project-local command for continued use. The package carries the physical Python files needed by Yarn's Plug'n'Play mode.
 
+The global npm, pnpm, and Bun commands target the manager's configured installation prefix and can be run from any directory, including your home directory. Project installs such as `yarn add` belong in the intended project's root. Repository scripts such as `npm run brand:watch` also belong in a checkout; [Configuration](CONFIGURATION.md#rename-once) shows when to use them and how to select that checkout with `--prefix`.
+
 Install as your ordinary user. If your global prefix is not writable, use your package manager's user-level setup or a Node version manager. Keep package installation and one-off runners unprivileged; elevate the direct launcher only for operations that require root.
 
 Repeating an unversioned installation resolves the registry's current release. To keep a particular release, use an exact version:
@@ -25,6 +27,10 @@ Repeating an unversioned installation resolves the registry's current release. T
 ```sh
 npm install -g {{package_name}}@{{version}}
 ```
+
+### Supported distribution channels
+
+npm, npx, pnpm, Bun, and Yarn use the same npm package. A source checkout is also supported. There is currently no PyPI package or curl installer for {{display_name}}, so `uv tool install` and `uvx` are not supported installation routes. uv normally resolves Python packages through PyPI; curl downloads a URL and has no package-name registry. Availability of a name alone does not provide an installer.
 
 ### From a checkout
 

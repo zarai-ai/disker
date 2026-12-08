@@ -1,0 +1,98 @@
+{
+  "checked_at": "2026-12-08T05:21:37.952527+00:00",
+  "checks": [
+    {
+      "name": "volstow",
+      "registry": "npm",
+      "url": "https://registry.npmjs.org/volstow",
+      "http_status": 404,
+      "status": "not_found"
+    },
+    {
+      "name": "volstow",
+      "registry": "pypi",
+      "url": "https://pypi.org/pypi/volstow/json",
+      "http_status": 404,
+      "status": "not_found"
+    },
+    {
+      "name": "volstow",
+      "registry": "github",
+      "url": "https://api.github.com/search/repositories?q=volstow+in:name&per_page=100",
+      "http_status": 200,
+      "total_matches": 0,
+      "incomplete_results": false,
+      "exact_matches": [],
+      "matching_repositories": []
+    },
+    {
+      "name": "volshelf",
+      "registry": "npm",
+      "url": "https://registry.npmjs.org/volshelf",
+      "http_status": 404,
+      "status": "not_found"
+    },
+    {
+      "name": "volshelf",
+      "registry": "pypi",
+      "url": "https://pypi.org/pypi/volshelf/json",
+      "http_status": 404,
+      "status": "not_found"
+    },
+    {
+      "name": "volshelf",
+      "registry": "github",
+      "url": "https://api.github.com/search/repositories?q=volshelf+in:name&per_page=100",
+      "http_status": 200,
+      "total_matches": 0,
+      "incomplete_results": false,
+      "exact_matches": [],
+      "matching_repositories": []
+    },
+    {
+      "name": "volstay",
+      "registry": "npm",
+      "url": "https://registry.npmjs.org/volstay",
+      "http_status": 404,
+      "status": "not_found"
+    },
+    {
+      "name": "volstay",
+      "registry": "pypi",
+      "url": "https://pypi.org/pypi/volstay/json",
+      "http_status": 404,
+      "status": "not_found"
+    },
+    {
+      "name": "volstay",
+      "registry": "github",
+      "url": "https://api.github.com/search/repositories?q=volstay+in:name&per_page=100",
+      "http_status": 200,
+      "total_matches": 0,
+      "incomplete_results": false,
+      "exact_matches": [],
+      "matching_repositories": []
+    }
+  ],
+  "selected_name": "Volstow",
+  "selected_command": "volstow",
+  "interpretation": "Exact endpoint observations before hosted rename. A 404 does not reserve a name or guarantee publication acceptance. GitHub search is a bounded, indexed repository search, not universal product clearance.",
+  "hosted_repository_after_rename": {
+    "full_name": "zarai-ai/volstow",
+    "repository_id": 1482678982,
+    "url": "https://github.com/zarai-ai/volstow"
+  },
+  "implemented_distribution": {
+    "npm_package": "volstow",
+    "npm_managers": [
+      "npm",
+      "npx",
+      "pnpm",
+      "bun",
+      "yarn"
+    ],
+    "npm_published": false,
+    "python_package": false,
+    "curl_installer": false
+  }
+}

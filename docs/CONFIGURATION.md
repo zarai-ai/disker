@@ -14,29 +14,36 @@ Edit `name` in `config/brand.json`. It is the only editable source for the produ
 
 The resolver accepts 2–48 ASCII letters, digits, spaces, or hyphens, beginning with a letter. It lowercases the name and collapses runs of spaces/hyphens into one hyphen for the executable and repository slug. The optional npm scope is prepended to the package name; the executable remains short.
 
+Run maintenance commands from the **checkout root**: the directory containing `package.json`, `config/`, and `tools/`. These commands are for editing the repository; installing or using Volstow does not require a watcher. They use Python's standard library, so no `npm install` is needed first.
+
 Inspect the resolved identity:
 
 ```sh
 python3 -I tools/project.py info
 ```
 
-While editing, keep the watcher running in another terminal:
+For a one-time edit, regenerate the public files and check that they agree:
 
 ```sh
-python3 -I tools/project.py watch
+npm run brand:sync
+npm run brand:check
 ```
 
-The watcher checks configuration and template edits every 0.25 seconds by default. Use `--interval 1` for a one-second interval. It regenerates changed outputs and reports errors without publishing anything.
-
-For a one-time update and verification:
+For continuous editing, optionally leave the watcher running in another terminal:
 
 ```sh
-python3 -I tools/project.py sync
-python3 -I tools/project.py check
-python3 -I tools/project.py self-test
+npm run brand:watch
 ```
 
-The equivalent checkout scripts are `npm run brand:sync`, `npm run brand:check`, and `npm run brand:watch`. Python is sufficient; npm is optional for maintaining the repository.
+Press **Ctrl-C** when finished. The watcher checks configuration and template edits every 0.25 seconds, regenerates changed outputs, and reports errors without publishing anything.
+
+To start it from any directory, including your home directory, supply the checkout's absolute path:
+
+```sh
+npm --prefix /absolute/path/to/checkout run brand:watch
+```
+
+Python alone is sufficient. From the checkout root, the equivalents are `python3 -I tools/project.py sync`, `python3 -I tools/project.py check`, and `python3 -I tools/project.py watch`. The Python watcher accepts `--interval 1` for a one-second interval. Run `python3 -I tools/project.py self-test` when changing the generator itself.
 
 ## What changes, and when
 

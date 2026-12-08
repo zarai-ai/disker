@@ -53,3 +53,11 @@ repair, migration, writable mount or reboot was performed.
 The current candidate results are in `docs/validation/observed-results.json`. Hosted rename and first npm publication remain external release steps.
 
 GitHub CI also exposed Docker's default `noexec` tmpfs behavior: omitting the option was insufficient for copied launcher tests. The fixture now explicitly uses `exec` while retaining `nosuid,nodev`, an unprivileged UID, no network and no host devices. Branch changes run through the PR workflow; main and version-tag pushes retain their own checks without launching duplicate branch-push jobs.
+
+## Volstow naming decision — 2026-12-07
+
+- Selected Volstow under the user's authorization to choose a replacement name. `config/brand.json` already held that candidate, so its value did not need another edit; it is now the selected public identity.
+- Rechecked Volstow, Volshelf and Volstay against the exact npm and PyPI JSON endpoints and GitHub repository-name search. All three returned registry 404s and zero repository matches before the rename; `docs/validation/identity-2026-12-07.json` preserves the timestamp, URLs and scope. Bounded web searches found no exact competing storage product. These checks do not reserve registry names or guarantee acceptance at publication.
+- Renamed the existing public GitHub repository to `zarai-ai/volstow`; its repository ID remains `1482678982`. No new repository was substituted for the existing history.
+- Clarified optional watcher usage, working-directory behavior and actual installer coverage. npm, npx, pnpm, Bun and Yarn share the npm package; PyPI packaging and a curl installer are not implemented channels.
+- Preserved the original artifact, historical release records and schema-1 storage namespace. npm registry publication remains pending; no unpublished command is represented as a verified public install.
