@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "candidate_version": "1.1.0",
-  "status": "local_validation_passed_ci_pending",
+  "status": "local_validation_passed",
   "runtime_source": "src/tool.py",
   "canonical_sha256": "2fd6a57842d26317c568e1f73536ef8c4ec649c1fd9e998ea553867a4f6f401d",
   "installed_self_test": {
@@ -321,5 +321,6 @@
     "sha256": "0a3144a88d2d0353c05c82d62721fa4f62a31eef5297f06d2752cd18b1119dc4",
     "bytes": 94999,
     "role": "local packed candidate tested before the verification report was updated"
-  }
+  },
+  "ci_evidence": "CI results are recorded by GitHub Actions for each commit; this file records local measurements."
 }

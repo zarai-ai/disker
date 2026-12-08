@@ -10,6 +10,8 @@ Operational code and its self-tests belong in `src/tool.py`. The repository main
 
 Read [configuration](docs/CONFIGURATION.md) before changing a product name or distribution setting. `config/brand.json` supplies presentation; `config/defaults.json` supplies technical defaults. `load_project_config` in `src/tool.py` is the canonical resolver. Do not duplicate its naming rules in wrappers, manifests, or release tools.
 
+Before adopting a public name, check exact package availability or ownership in every registry actually supported, the intended repository slug, and existing products in the same field. Record the date and primary sources. `python3 tools/project.py name-check` checks the configured npm name; a successful lookup or a 404 does not reserve it.
+
 Edit templates for generated public files, then run `python3 -I tools/project.py sync` and `python3 -I tools/project.py check`. Use `watch` while editing for automatic regeneration. A successful local sync does not rename a hosted repository, reserve a registry name, or publish a package.
 
 Keep the storage namespace `{{state_namespace}}`, plan schema, and archived original stable during a branding change. Existing fstab ownership and transaction recovery depend on that identity. Changes to the storage protocol require a separate migration design and compatibility evidence.

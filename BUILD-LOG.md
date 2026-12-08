@@ -51,3 +51,5 @@ repair, migration, writable mount or reboot was performed.
 - Preserved the old storage namespace, original script and historical artwork. The current name is a working candidate pending the final naming decision; no registry publication is asserted.
 
 The current candidate results are in `docs/validation/observed-results.json`. Hosted rename and first npm publication remain external release steps.
+
+GitHub CI also exposed Docker's default `noexec` tmpfs behavior: omitting the option was insufficient for copied launcher tests. The fixture now explicitly uses `exec` while retaining `nosuid,nodev`, an unprivileged UID, no network and no host devices. Branch changes run through the PR workflow; main and version-tag pushes retain their own checks without launching duplicate branch-push jobs.
